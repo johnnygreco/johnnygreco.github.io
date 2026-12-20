@@ -1,0 +1,122 @@
+{#-
+  Card markup shared by the homepage and the index pages. Import it at the top
+  of a Markdown page:
+
+      {% import "cards.html" as cards %}
+
+  Every macro takes `root`, the relative path from the page's Markdown file
+  back to `docs/`: "" for docs/index.md and docs/activity.md, "../" for
+  docs/writing/index.md. Zensical rewrites these links for the built page.
+
+  `label` picks the word shown beside the date: "kind" (Writing or Project),
+  "category" (the category a piece of writing is filed under), or none where
+  it would repeat on every card.
+
+  A self-hosted post links to its page here, and anything else opens the site
+  it lives on in a new tab, named on the card's last line.
+
+  Thumbnails load lazily, except the featured one. `project` and `row` take
+  `eager=true` for the few at the top of a page, which are on screen at once.
+
+  Search: the build indexes a page by its headings that have an id. A link's
+  row on the Activity page and a project's card have one (the `anchor` filter
+  from tools/feed.py), so each is an entry that search can find and lead to.
+  A post is found through its own page, so its row is left out with
+  `data-search-exclude`, as are `feature` and `card`, which list the same
+  things again on the homepage and the Writing page.
+
+  The indexer (Zensical 0.0.53) stops skipping at the first closing tag with
+  the same name as the marked element. So mark an element that has none of
+  its own kind inside it: the <a> of a card, not a <div> around several.
+-#}
+
+{%- macro tag(item, label) -%}
+{%- if label == "category" -%}<span>{{ item.category | e }}</span>
+{%- elif label -%}<span>{{ item.kind | e }}</span>
+{%- endif -%}
+{%- endmacro -%}
+
+{#- Lets the category filter on the Writing page hide the card. -#}
+{%- macro category(item) -%}
+{%- if item.category_slug is defined %} data-category="{{ item.category_slug }}"{% endif -%}
+{%- endmacro -%}
+
+{%- macro href(item, root) -%}
+{%- if item.external -%}{{ item.url }}{%- else -%}{{ root }}{{ item.url }}{%- endif -%}
+{%- endmacro -%}
+
+{%- macro target(item) -%}
+{%- if item.external %} target="_blank" rel="noopener noreferrer"{% endif -%}
+{%- endmacro -%}
+
+{#- A self-hosted post's thumbnail grows into the cover on the way to the post:
+    overrides/main.html gives the cover the same view-transition-name. -#}
+{%- macro morph(item) -%}
+{%- if not item.external and item.slug is defined %} style="view-transition-name: cover-{{ item.slug }}"{% endif -%}
+{%- endmacro -%}
+
+{%- macro image(item, root) -%}
+{{ root }}{{ item.image if item.image is defined else "assets/covers/default.png" }}
+{%- endmacro -%}
+
+{#- "September 28, 2026" -> "Sep 28, 2026" -#}
+{%- macro short_date(value) -%}
+{%- set parts = value.split(" ") -%}
+{{ parts[0][:3] }} {{ parts[1:] | join(" ") }}
+{%- endmacro -%}
+
+{%- macro destination(item) -%}
+{%- if item.external -%}
+{{ item.source | e }} <span class="arrow" aria-hidden="true">↗</span>
+{%- else -%}
+Read the post <span class="arrow" aria-hidden="true">→</span>
+{%- endif -%}
+{%- endmacro -%}
+
+{#- The large, highlighted card for the newest entry. -#}
+{%- macro feature(item, root="", label="kind", flag="Latest") -%}
+<a class="feature" href="{{ href(item, root) }}"{{ target(item) }}{{ category(item) }} data-search-exclude>
+<div class="feature__media"{{ morph(item) }}><img src="{{ image(item, root) }}" alt="" width="1536" height="960" fetchpriority="high"></div>
+<div class="feature__body">
+<p class="meta"><span class="meta__flag">{{ flag }}</span>{{ tag(item, label) }}<time datetime="{{ item.iso }}">{{ short_date(item.date) }}</time></p>
+<h2 class="feature__title">{{ item.title | e }}</h2>
+<p class="feature__text">{{ item.description | e }}</p>
+<p class="more">{{ destination(item) }}</p>
+</div>
+</a>
+{%- endmacro -%}
+
+{#- A post in the thumbnail grid. -#}
+{%- macro card(item, root="", label="kind") -%}
+<a class="card" href="{{ href(item, root) }}"{{ target(item) }}{{ category(item) }} data-search-exclude>
+<div class="card__media"{{ morph(item) }}><img src="{{ image(item, root) }}" alt="" width="1536" height="960" loading="lazy" decoding="async"></div>
+<p class="meta">{{ tag(item, label) }}<time datetime="{{ item.iso }}">{{ short_date(item.date) }}</time></p>
+<h3 class="card__title">{{ item.title | e }}</h3>
+<p class="card__text">{{ item.description | e }}</p>
+<p class="more">{{ destination(item) }}</p>
+</a>
+{%- endmacro -%}
+
+{#- A project in the thumbnail grid. -#}
+{%- macro project(item, root="", eager=false) -%}
+<a class="card" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">
+<div class="card__media"><img src="{{ root }}{{ item.image }}" alt="" width="1536" height="960"{% if not eager %} loading="lazy"{% endif %} decoding="async"></div>
+<p class="meta" data-search-exclude><span>{{ item.owner | e }}</span><span>{{ item.language | e }}</span></p>
+<h2 class="card__title" id="{{ item.name | anchor }}">{{ item.name | e }}</h2>
+<p class="card__text">{{ item.description | e }}</p>
+<p class="more" data-search-exclude>GitHub <span class="arrow" aria-hidden="true">↗</span></p>
+</a>
+{%- endmacro -%}
+
+{#- A compact row in the chronological archive. -#}
+{%- macro row(item, root="", eager=false) -%}
+<a class="row" href="{{ href(item, root) }}"{{ target(item) }}{% if not item.external %} data-search-exclude{% endif %}>
+<div class="row__media"{{ morph(item) }}><img src="{{ image(item, root) }}" alt="" width="1536" height="960"{% if not eager %} loading="lazy"{% endif %} decoding="async"></div>
+<div class="row__body">
+<p class="meta"><span>{{ item.kind | e }}</span><time datetime="{{ item.iso }}">{{ short_date(item.date) }}</time></p>
+<h3 class="row__title"{% if item.external %} id="{{ item.title | anchor }}"{% endif %}>{{ item.title | e }}</h3>
+<p class="row__text">{{ item.description | e }}</p>
+</div>
+<p class="more">{{ destination(item) }}</p>
+</a>
+{%- endmacro -%}

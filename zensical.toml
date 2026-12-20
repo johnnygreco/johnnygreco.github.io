@@ -1,68 +1,64 @@
 [project]
-site_name = "👋 Hi, I’m Johnny"
+site_name = "Johnny Greco"
 site_url = "https://johnnygreco.dev/"
-site_description = "Johnny Greco — applied machine learning scientist and writer."
+site_description = "Johnny Greco — AI researcher and builder, working on AI safety and security."
 site_author = "Johnny Greco"
 site_dir = "site"
-extra_css = ["stylesheets/site-v4.css"]
-nav = [
-  { "Home" = "index.md" },
-  { "Activity" = "activity.md" },
-  { "Writing" = "writing/index.md" },
-  { "Projects" = "projects/index.md" },
-]
+extra_css = ["stylesheets/site.css"]
+# The listings are built from these, so a change to either re-renders every page.
+watch = ["data/activity.yml", "docs/writing"]
+# There is no `nav` list on purpose. Zensical then finds every page itself, so
+# new posts reach the sitemap, and the header and footer links are written out
+# in overrides/main.html.
 
+# The site renders through overrides/main.html, a standalone template that
+# does not load the stock Zensical theme, its stylesheets, or its scripts.
 [project.theme]
-variant = "modern"
 custom_dir = "overrides"
-favicon = "favicon.svg"
 language = "en"
 font = false
-features = [
-  "navigation.indexes",
-  "navigation.top",
-]
 
-[[project.theme.palette]]
-scheme = "default"
-toggle.icon = "lucide/sun"
-toggle.name = "Use dark mode"
-
-[[project.theme.palette]]
-scheme = "slate"
-toggle.icon = "lucide/moon"
-toggle.name = "Use light mode"
-
+# Profile links, shown in the homepage intro and the footer.
 [[project.extra.social]]
-icon = "fontawesome/brands/github"
+name = "GitHub"
 link = "https://github.com/johnnygreco"
-name = "Johnny Greco on GitHub"
 
 [[project.extra.social]]
-icon = "fontawesome/brands/linkedin"
+name = "LinkedIn"
 link = "https://linkedin.com/in/johnnygreco"
-name = "Johnny Greco on LinkedIn"
 
 [[project.extra.social]]
-icon = "fontawesome/solid/graduation-cap"
+name = "Google Scholar"
 link = "https://scholar.google.com/citations?user=CDWpgoAAAAAJ"
-name = "Johnny Greco on Google Scholar"
 
 [[project.extra.social]]
-icon = "fontawesome/solid/envelope"
+name = "Email"
 link = "mailto:jgreco.ai@gmail.com"
-name = "Email Johnny Greco"
 
 [project.extra]
 generator = false
+tagline = "AI researcher and builder"
+# The categories a piece of writing can be filed under, in the order the
+# filter on the Writing page lists them. Any other category fails the build.
+writing_categories = ["Research", "Announcements", "Musings"]
 
 [project.markdown_extensions]
 attr_list = {}
 md_in_html = {}
+footnotes = {}
+tables = {}
+admonition = {}
+toc = { permalink = "#" }
 pymdownx.magiclink = {}
 pymdownx.superfences = {}
+pymdownx.highlight = {}
+pymdownx.details = {}
+pymdownx.tabbed = { alternate_style = true }
+# tools/feed.py supplies `posts`, `writing`, `activity`, and `categories` to every page.
 zensical.extensions.macros = {
-  include_yaml = ["data/writing.yml", "data/activity.yml", "data/projects.yml"],
+  module_name = "tools/feed",
+  include_yaml = ["data/projects.yml"],
+  include_dir = "includes",
   on_error_fail = true,
   on_undefined = "strict",
 }

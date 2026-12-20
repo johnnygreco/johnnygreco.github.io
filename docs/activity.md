@@ -1,24 +1,33 @@
 ---
 title: Activity
 description: Recent writing and projects from Johnny Greco.
-hide:
-  - navigation
-  - toc
+layout: wide
 ---
 
-# Activity
-
-Recent writing and things I’m building.
-
-<div class="activity-archive">
+{% import "cards.html" as cards %}
+{% set years = [] %}
 {% for item in activity %}
-  <a class="archive-item" href="{{ item.url }}"{% if item.external %} target="_blank" rel="noopener noreferrer"{% endif %}>
-    <div>
-      <span class="archive-source">{{ item.kind }} · {{ item.source }}</span>
-      <h2>{{ item.title }}{% if item.external %} <span aria-hidden="true">↗</span>{% endif %}</h2>
-      <p>{{ item.description }}</p>
+  {% set year = item.date.split(", ")[-1] %}
+  {% if year not in years %}{% set _ = years.append(year) %}{% endif %}
+{% endfor %}
+
+<header class="page-head">
+  <h1>Activity</h1>
+  <p>Recent writing and things I’m building.</p>
+</header>
+
+<div class="timeline">
+{% set shown = namespace(count=0) %}
+{% for year in years %}
+  <section class="year" aria-labelledby="y{{ year }}">
+    {#- Search has an entry for each link listed below, not for the year. -#}
+    <h2 class="year__label" id="y{{ year }}" data-search-exclude>{{ year }}</h2>
+    <div class="rows">
+    {% for item in activity if item.date.endswith(year) %}
+      {% set shown.count = shown.count + 1 %}
+      {{ cards.row(item, eager=shown.count <= 3) }}
+    {% endfor %}
     </div>
-    <time>{{ item.date }}</time>
-  </a>
+  </section>
 {% endfor %}
 </div>
