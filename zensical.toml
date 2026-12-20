@@ -18,7 +18,8 @@ custom_dir = "overrides"
 language = "en"
 font = false
 
-# Profile links, shown in the homepage intro and the footer.
+# Profile links, shown in the homepage intro and the footer. There is no
+# email link: Johnny asked for that contact to be left out (December 2026).
 [[project.extra.social]]
 name = "GitHub"
 link = "https://github.com/johnnygreco"
@@ -30,10 +31,6 @@ link = "https://linkedin.com/in/johnnygreco"
 [[project.extra.social]]
 name = "Google Scholar"
 link = "https://scholar.google.com/citations?user=CDWpgoAAAAAJ"
-
-[[project.extra.social]]
-name = "Email"
-link = "mailto:jgreco.ai@gmail.com"
 
 [project.extra]
 generator = false

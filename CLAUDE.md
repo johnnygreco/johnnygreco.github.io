@@ -176,10 +176,19 @@ do not reproduce characters or sprites from existing games.
 
 The cast is two characters, both sprites in `tools/covers.py`:
 
-- **The agent** is a robot in a fedora and trench coat (`AGENT`, `BIG_AGENT`,
-  `MINI_AGENT`, coloured by `agent_legend`). Wherever a scene needs an AI
-  agent, it is this one. It replaced a boxy antenna robot that Johnny found
-  generic, so do not bring that back.
+- **The agent** is a robot inspector: a dark screen for a face with two lit
+  eyes, framed in metal with a bolt at each ear, under a fedora, in a belted
+  trench coat with the collar up (`AGENT`, `BIG_AGENT`, `MINI_AGENT`,
+  coloured by `agent_legend`). `MAGNIFIER` is its magnifying glass, which it
+  holds in the `factory` scene. Wherever a scene needs an AI agent, it is
+  this one. It replaced a boxy antenna robot that Johnny found generic, so do
+  not bring that back. Its first version had a pale face under a dark
+  visor. Johnny then asked (December 2026) for it to be "more recognizable as
+  a robot dressed in an overcoat and hat like an inspector agent"; that the
+  old face could pass for a man in sunglasses is an agent's reading of why,
+  not his words. So keep the screen face and metal, and the coat's collar,
+  lapels, and belt, when redrawing it. Scenes stand it on the ground by
+  `len(AGENT)`, so a sprite of another height needs no new offsets.
 - **The mascot** is a Boston terrier in a space helmet (`ASTRO_TERRIER`, and
   `SMALL_TERRIER` for dark skies). It stands for Johnny rather than for an
   agent, and appears in the `nightsky` and `galaxy` scenes, and in `adrift`,
@@ -233,13 +242,21 @@ of who Johnny is, then the work. The newest entry is featured large, and the
 rest follow as a grid of thumbnails. Titles are set in Newsreader and everything
 else in Inter.
 
+The homepage intro is a title and a subtitle, not two sentences. Johnny asked
+(December 2026) for their full stops to go and for the pair to be styled to
+look like a title and subtitle. The title is Newsreader at the site's display
+size. The subtitle is a label under it: spaced Inter capitals after a short
+rule in the accent colour. That treatment is an agent's choice, which he has
+seen in the preview but not commented on.
+
 Colour comes from the 8-bit covers, which are deliberately playful against a
 restrained page. The interface is black, white, and gray, with only a faint
 indigo cast in the neutrals, and violet is the one accent. Johnny asked for the
 purple to be present but not prominent, and for the dark theme to be built from
 blacks and grays with purple alongside them: a near-black page, gray surfaces
 and rules, violet accents. So keep violet to small things: `--accent` for prose
-link hovers, focus rings, selection, and the default callout rule, and `--tint`
+link hovers, focus rings, selection, the default callout rule, and the short
+rule beside the homepage subtitle, and `--tint`
 behind what is marked (the Latest flag, the chosen category filter). Do not
 tint the page or large surfaces purple again.
 
