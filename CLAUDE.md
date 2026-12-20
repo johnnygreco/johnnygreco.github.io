@@ -1,21 +1,39 @@
 # Repository notes for coding agents
 
-This is Johnny Greco's personal site at `johnnygreco.dev`. It uses Zensical,
-not Astro or a JavaScript frontend framework.
+This is Johnny Greco's personal site at `johnnygreco.dev`. It uses Zensical as
+a build engine (Markdown, macros, sitemap), not Astro or a JavaScript frontend
+framework. The stock Zensical theme is not used: `overrides/main.html` is a
+standalone template, so none of the theme's stylesheets or scripts are loaded.
 
 ## Structure
 
 ```text
 docs/                       Markdown pages and static public files
-  index.md                  Homepage markup
-  writing/                  Pieces hosted on this site
-  stylesheets/site-v4.css   Shared site design and layout tokens
-data/writing.yml            Writing archive data
-data/activity.yml           Homepage and archive activity data
+  index.md                  Homepage
+  writing/index.md          Writing index: latest piece, the rest, category filter
+  writing/<post>.md         One file per self-hosted post
+  writing/<post>/<page>.md  A companion page to that post, listed nowhere
+  projects/index.md         Projects index
+  activity.md               Chronological archive of the whole feed
+  stylesheets/site.css      The site stylesheet: tokens, layout, components
+  assets/writing/<post>/    Figures used inside a post, and its own CSS, script, and data if any
+  assets/covers/            Generated 8-bit cover art for posts and feed entries
+  assets/projects/          Generated 8-bit cover art for projects
+  assets/fonts/             Self-hosted Inter and Newsreader
+  assets/search.js          Search: the box in the header and its dialog
+  assets/ufo.svg            The flying saucer and its alien in the header, generated
+  assets/me.png             Johnny's photo: the share image only
+  assets/me-320.jpg         The copy the homepage shows
+  assets/me-160.jpg         The smaller copy in a post's byline
+data/activity.yml           Links to writing hosted elsewhere, project announcements
 data/projects.yml           Project archive data
-overrides/main.html         Zensical template overrides
-  partials/content.html     Shared wrapper for every page
-zensical.toml               Site configuration and navigation
+includes/cards.html         Jinja macros for cards, shared by the pages above
+overrides/main.html         Page template: head, header, post layout, footer
+overrides/404.html          Not-found page
+overrides/sitemap.xml       Sitemap that leaves out posts whose canonical URL is elsewhere
+tools/feed.py               Content model: reads posts, merges the feed, names anchors
+tools/covers.py             Pixel-art generator: covers, sprites, palette, mark, icons
+zensical.toml               Site configuration, writing categories, extensions
 pyproject.toml / uv.lock    Python dependency definition and lockfile
 site/                       Generated output (ignored)
 ```
@@ -26,28 +44,183 @@ site/                       Generated output (ignored)
 uv sync --locked
 uv run zensical serve
 uv run zensical build --clean
+uv run python tools/covers.py     # regenerate cover art, the 404 picture, the mark, and the icons
 ```
 
 ## Content model
 
-The macros extension loads the YAML files under `data/`. `data/activity.yml`
-drives the prominent homepage feed and Activity archive; `data/writing.yml`
-drives the Writing archive. New entries go at the top. External entries use an
-absolute URL and `external: true`; local pieces use a relative URL,
-`external: false`, and a Markdown file under `docs/writing/`.
+Everything written is one section, Writing. A piece is either self-hosted or a
+link, and `tools/feed.py` merges the two by date into the lists the pages
+render (`writing` for the Writing page, `activity` for the homepage and the
+Activity page):
 
-Classify content by what it is, not what it discusses. Articles, papers, and
-essays are Writing even when they describe a project. Launches, releases, and
-sustained things being built or led are Projects. Both may appear in the
-chronological activity feed, whose `kind` values are `Writing` and `Project`.
+- **Self-hosted posts** are Markdown files in `docs/writing/`. A post's front
+  matter is its only record: adding the file publishes it on the Writing page,
+  the homepage, and the Activity page. Nothing in `data/` is edited.
+- **`data/activity.yml`** holds the links: writing that stays on another site,
+  and project announcements.
 
-The macro configuration is strict, so missing data or rendering errors fail the
-build. Keep `docs/CNAME` and `docs/beacon/install.sh`; their deployed URLs are
-part of the site's existing behavior.
+A file one folder further down, `docs/writing/<post>/<page>.md`, is a
+companion page to that post (a walkthrough, an appendix). It is not a post: it
+has no date, category, or cover, nothing lists it, and the post links to it.
+`tools/feed.py` only checks that its folder matches a post and that it has a
+`title` and `description`.
 
-All routes inherit `.site-page` from `overrides/partials/content.html`. Header,
-content, and footer alignment share `--jg-shell-width` and
-`--jg-shell-gutter` in `docs/stylesheets/site-v4.css`. Do not add page-specific
+Where a piece lives is the switch. A file in `docs/writing/` makes it
+self-hosted; without one it is a link. When both exist (the entry's `url` is the
+post's `canonical`), the post is listed and the entry is ignored, so hosting a
+linked piece means adding the file and un-hosting it means deleting the file.
+
+The homepage features the newest item in the feed and shows the next six. The
+Writing page shows every post plus every entry whose `kind` is `Writing`, with
+a category filter. The Activity page lists everything by year.
+
+A post needs `title`, `description`, `date`, and `category`. A `Writing` entry
+in the feed needs a `category` too. The category must be one of
+`writing_categories` in `zensical.toml` (Research, Announcements, Musings).
+Dates are written `2026-09-28` or `September 28, 2026`, in posts and in the
+feed.
+
+Classify feed entries by what they are, not what they discuss. Articles,
+papers, and essays are `Writing` even when they describe a project. Launches,
+releases, and sustained things being built or led are `Project`, which has no
+category. Project records for the Projects page live in `data/projects.yml`.
+
+The build is strict. A post or feed entry with a missing or invalid field or an
+unknown category raises `ContentError` in `tools/feed.py` and fails the build,
+as does any macro rendering error.
+
+Keep `docs/CNAME` and `docs/beacon/install.sh`; their deployed URLs are part of
+the site's existing behavior.
+
+## Posts first published elsewhere
+
+A self-hosted post that first appeared in another publication has two extra
+front matter fields: `source` (the publication's name) and `canonical` (the
+original URL). The template then says where it was originally published under
+the byline, links to the original at the end, and names it as the page's
+canonical URL, and the sitemap leaves the page out. `coauthors` lists the other
+authors in the original's order, and the byline names them under Johnny.
+
+Johnny's standing choice (December 2026): his OpenShell Research posts are
+self-hosted, except "Introducing OpenShell Research", which stays a link in
+`data/activity.yml`. Apply that to new OpenShell Research posts he asks to
+add. For any other publication, host a copy only when he asks for that post.
+Then:
+
+1. Start from the post's Markdown source where it is public, such as the
+   original site's repository, rather than converting rendered HTML. Check the
+   repository's licence, and ask Johnny before copying from a site that has
+   none.
+2. Create `docs/writing/<slug>.md`. Copy the body without editing the prose.
+   Leave out the original's title, hero image, and byline, because the template
+   renders those from front matter. List every other author in `coauthors`.
+3. Copy figures into `docs/assets/writing/<slug>/`, keeping any licence header
+   inside the files, and point the post at them with paths relative to the
+   Markdown file (`../assets/writing/<slug>/figure.svg`).
+4. Rewrite links that were relative to the original site as absolute URLs.
+5. An interactive figure can be hosted in full. Copy its script and data into
+   `docs/assets/writing/<slug>/`, keep the licence header, say in the file what
+   changed, and name the script in the post's `script` front matter; the
+   template then loads it on that page only. Johnny asked for this twice in
+   December 2026, each time for a figure that had been left as a callout
+   linking to the original: the confinement post's trial explorer, then the
+   leak post's transcript viewer. He has not stated a rule for every such
+   figure. Reading those two requests as his preference for OpenShell Research
+   posts is an inference, so for another one, ask him, or host it and say so
+   when you report. For any other publication, leave a short callout that
+   says what was left out and links to the original until he asks. A chart
+   that a script only draws from fixed data can be drawn once as static SVG
+   instead, with the same maths.
+6. A page that accompanies the original post can be hosted as a companion
+   page, `docs/writing/<slug>/<page>.md`, with `author` when someone else
+   wrote it and its own `source` and `canonical`. Johnny asked for this for
+   the confinement post's bonus walkthrough (December 2026), which is
+   `docs/writing/confinement-problem-part-1/decoding.md`, under Gemini 4
+   Neon's name. He has not said it applies to every such page, so for another
+   one, ask him, or link to the original.
+7. Maths on the original site is TeX set by a hosted script. Rewrite each
+   expression as MathML (`<math>`), which needs no script, and check every one
+   against the original.
+8. A figure drawn as a picture for each theme keeps both: mark them
+   `only-light` and `only-dark`, with `loading="lazy"`. Copied pictures may be
+   re-encoded to make them smaller only if every pixel stays the same.
+9. Figures with markup of their own need CSS. Put it in
+   `docs/assets/writing/<slug>/figures.css`, written with this site's colour
+   tokens, keep the source's licence header when adapting its rules, and name
+   the file in the post's `stylesheet` front matter.
+10. Keep what is not prose out of search (see Search below): write a BibTeX
+    heading as `## BibTeX { data-search-exclude }`, and make the outermost
+    element of a figure with controls a `<section data-search-exclude>`.
+11. Leave any entry for the piece in `data/activity.yml`; the post replaces it.
+12. Run `tools/covers.py` and the build, then look at the rendered post in both
+    themes and at phone width.
+
+## Thumbnails
+
+A self-hosted post gets a generated cover from one line of front matter,
+`cover: { scene: dungeon }`, written to `assets/covers/<post file name>.png`.
+Entries in `data/activity.yml` and `data/projects.yml` name the file in `image`
+beside their `cover` block. `tools/covers.py` draws all of them; the PNGs are
+committed, so the deploy does not run the script. Anything without a `cover`
+block can point `image` at a hand-made file, and an item with neither uses
+`assets/covers/default.png` on cards.
+
+The covers are original 8-bit scenes drawn in code: a 96x60 canvas, ASCII
+sprite maps, ordered dithering, and one shared palette (`PALETTE` in
+`tools/covers.py`), scaled up 16x. They read as a set because of that palette
+and a recurring cast, so draw new scenes with the existing colour names
+instead of adding colours, and add a scene in `tools/covers.py` rather than
+editing generated PNGs, which the next run overwrites. Keep the art original:
+do not reproduce characters or sprites from existing games.
+
+The cast is two characters, both sprites in `tools/covers.py`:
+
+- **The agent** is a robot in a fedora and trench coat (`AGENT`, `BIG_AGENT`,
+  `MINI_AGENT`, coloured by `agent_legend`). Wherever a scene needs an AI
+  agent, it is this one. It replaced a boxy antenna robot that Johnny found
+  generic, so do not bring that back.
+- **The mascot** is a Boston terrier in a space helmet (`ASTRO_TERRIER`, and
+  `SMALL_TERRIER` for dark skies). It stands for Johnny rather than for an
+  agent, and appears in the `nightsky` and `galaxy` scenes, and in `adrift`,
+  the picture on the 404 page (`assets/covers/not-found.png`). Its head is
+  the browser-tab icon.
+
+The crab in the `telescope` scene is not a third member of the cast. It is a
+prop for one cover, ArtPop Rust, whose own logo has a crab. Nor is the flying
+saucer or the green alien flying it (`UFO`): they are the mark in the header
+and appear in no scene.
+
+## Templates and layout
+
+Pages with `layout: wide` in their front matter supply their own layout (the
+homepage and the three indexes). Every other page is treated as prose and gets
+a reading column. A page under `writing/` is a post: `overrides/main.html`
+builds its header, byline, cover, and outline from front matter, so a post body
+starts with its first paragraph and has no `# Title` heading.
+
+A page one folder below a post (`writing/<post>/<page>/`) accompanies it. The
+template finds the post among the Writing section's pages, links back to it
+in place of the Writing page, leaves out the cover and the list of other
+posts, and shares the page with the post's cover. `author` in its front matter
+replaces Johnny's name and photo in the byline.
+
+`overrides/main.html` and `tools/feed.py` read the same post front matter. Keep
+them in step when adding a field, including the default cover path and the
+category slug, which both derive.
+
+Links written in Markdown pages are relative to the Markdown file, and Zensical
+rewrites them for the built page. The card macros therefore take a `root`
+argument: `""` from `docs/index.md` and `docs/activity.md`, `"../"` from the
+index pages one level down.
+
+`zensical.toml` has no `nav` list on purpose: Zensical then discovers every
+page, which is how new posts reach the sitemap. The header and footer links are
+written out in `overrides/main.html`. The `watch` setting lists `docs/writing`
+and `data/activity.yml` so that a change to either re-renders the listings.
+
+Header, content, and footer all align to `.shell`, sized by `--shell` and
+`--gutter` at the top of `docs/stylesheets/site.css`. Do not add page-specific
 outer widths or margins; add only the layout needed inside the shared shell.
 
 Deployment is intentionally manual. Do not add a `push` trigger to the GitHub
@@ -55,8 +228,128 @@ Pages workflow or deploy the site without explicit approval from Johnny.
 
 ## Design intent
 
-Preserve the old live site's quiet profile and simple social links. On desktop,
-the profile and Recent activity split the homepage evenly; on mobile, Recent
-activity follows the profile. Projects remain available from the dedicated
-Projects page. Avoid reintroducing the previous terminal aesthetic or a heavy
-client runtime. Dark mode is supplied by Zensical's native palette control.
+The site should read like a small research lab's publication: a short statement
+of who Johnny is, then the work. The newest entry is featured large, and the
+rest follow as a grid of thumbnails. Titles are set in Newsreader and everything
+else in Inter.
+
+Colour comes from the 8-bit covers, which are deliberately playful against a
+restrained page. The interface is black, white, and gray, with only a faint
+indigo cast in the neutrals, and violet is the one accent. Johnny asked for the
+purple to be present but not prominent, and for the dark theme to be built from
+blacks and grays with purple alongside them: a near-black page, gray surfaces
+and rules, violet accents. So keep violet to small things: `--accent` for prose
+link hovers, focus rings, selection, and the default callout rule, and `--tint`
+behind what is marked (the Latest flag, the chosen category filter). Do not
+tint the page or large surfaces purple again.
+
+The mark in the header is a flying saucer with no name beside it, and it
+links home. Johnny asked for that in December 2026, in place of the mascot's
+head and his name. His name is on the homepage, where he asked in the same
+note for it and his photo to be bigger. The first saucer had an empty dome;
+he then said he liked "the UFO with the alien in it", so a little green alien
+looks out of the dome. Keep it. `tools/covers.py` writes the mark to
+`docs/assets/ufo.svg` from the `UFO` sprite, so change the sprite and rerun
+the script instead of editing the SVG. The header shows it at a whole multiple
+of its 22 by 12 grid (66 by 36 pixels, and 44 by 24 on the narrowest phones)
+so that every square of it stays sharp.
+
+The mascot's head is still the browser-tab icon. The same run writes
+`docs/favicon.svg` from the `ASTRO_TERRIER` sprite, and
+`docs/apple-touch-icon.png`, the head on a dark tile for phone home screens.
+Johnny asked for the mascot to leave "the top left" and did not mention the
+icons, so they were left alone; ask him before changing them.
+
+Do not carry the pixel treatment further into the interface (no pixel fonts,
+borders, or animations): the contrast between crisp typography and pixel art
+is the point.
+
+Projects stay on the dedicated Projects page rather than the homepage. Avoid
+reintroducing the earlier terminal aesthetic or a client runtime. Every page
+runs two small scripts and no more: the inline theme toggle in
+`overrides/main.html`, which follows the system colour scheme until the
+visitor chooses one, and `docs/assets/search.js`, described under Search.
+(The `speculationrules` block beside the toggle is a hint that lets a browser
+start loading a page whose link is hovered; it runs nothing.) The
+Writing page's category filter and the tabs inside posts are radio buttons
+styled with CSS. A post may load one script of its own, named in its `script`
+front matter, for an interactive figure it hosts: so far the trial explorer in
+`docs/writing/confinement-problem-part-1.md` and the transcript viewer in
+`docs/writing/leak-inside-the-sandbox.md`. Such a script stays in the post's
+asset folder, uses no framework or third-party host, and the figure has to
+degrade to a plain message without it. Data that is large is fetched when the
+reader nears the figure, not with the page (the viewer's is 654 KB).
+
+## Search
+
+The stock Zensical theme had a search bar, and it went when the redesign
+stopped using that theme. In December 2026 Johnny asked what had become of
+it, which was read as wanting it back. That reading and everything about how
+it works are choices he has not reviewed in detail.
+
+The box in the header is a button that opens a `<dialog>`, both written in
+`overrides/main.html`. `docs/assets/search.js` runs it: no library, loaded
+with `defer` on every page. It fetches `search.json`, the index Zensical
+writes on every build, when search is first opened or about to be (the
+pointer or keyboard focus reaches the box). `/` and Cmd or Ctrl+K open it. A
+query finds entries that hold every word typed, matched at the start of a
+word ("shell" finds OpenShell; "rust" does not find "trust"). Without script
+the box stays hidden, like the theme toggle.
+
+The index has one entry for each page and one for each heading that has an
+`id`. That decides how the listings are written:
+
+- A self-hosted post is found through its own page and sections.
+- A link to writing elsewhere, and a project, have no page here. The heading
+  of a link's row on the Activity page and of a project's card on the
+  Projects page gets an `id` from the `anchor` filter in `tools/feed.py`, so
+  search finds it and leads to it there, where `:target` highlights it.
+  `check_anchors` fails the build when two items on a page would share an id,
+  or one would take an id the page already uses.
+- So that nothing is found twice, every other listing of an item carries
+  `data-search-exclude`: the featured item and the cards on the homepage and
+  the Writing page, and a post's row on the Activity page.
+- Headings that only label a listing ("Recent", "Earlier", the years) are
+  marked `data-search-exclude`, which drops their whole section.
+
+`data-search-exclude` on any other element leaves its text out. The indexer
+stops skipping at the first closing tag with the same name as the marked
+element, so mark an element that holds none of its own kind: an `<a>`, a
+`<p>`, a `<section>`, never a `<div>` with divs inside. That is why the
+explorer and the transcript viewer have a `<section>` as their outermost
+element. After changing a listing or adding a figure, read `site/search.json`
+to see what a visitor can find.
+
+## Loading and motion
+
+These were measured or checked in a browser in December 2026. Keep them when
+changing templates or styles.
+
+- The homepage shows `docs/assets/me-320.jpg` (22 KB) and a post's byline
+  `docs/assets/me-160.jpg` (9 KB), not `docs/assets/me.png` (184 KB), which is
+  only the share image. Remake both copies if the photo changes;
+  `DEVELOPMENT.md` has the commands.
+- `assets/search.js` (13 KB, 4 KB compressed) is deferred, and the index
+  (54 KB, 17 KB compressed) is not fetched until search is opened.
+- The featured image and a post's cover load with `fetchpriority="high"`.
+  Other thumbnails are lazy, except the first three project cards and archive
+  rows (`eager` in `includes/cards.html`).
+- The theme script is in the head, before the stylesheet, and sets
+  `data-theme` before first paint. Without script the toggle stays hidden.
+- `site.css` declares stand-in fonts (`Inter Fallback`, `Newsreader Fallback`):
+  local fonts resized to the web fonts' width, shown until those arrive, so
+  that titles do not re-wrap and push the page down. Measure the numbers again
+  if a font is replaced.
+- Moving between pages uses cross-document view transitions, in CSS only: a
+  short cross-fade, and a post's thumbnail grows into its cover. The two share
+  `view-transition-name: cover-<post file name>`, written by
+  `includes/cards.html` (from `slug` in `tools/feed.py`) and by
+  `overrides/main.html`. A name must be unique on a page, so a page should not
+  list the same post twice. Reduced motion turns the transitions off.
+- A post's outline marks the section being read (CSS `scroll-target-group`,
+  where supported) and folds into a disclosure on screens too narrow for the
+  margin. The end of a post lists up to three other posts. `overrides/main.html`
+  builds that list from the front matter Zensical passes to the template
+  (`page.ancestors[0].children`), not from `tools/feed.py`, so it holds
+  self-hosted posts only.
+- Posts print without the site chrome (the print rules end `site.css`).

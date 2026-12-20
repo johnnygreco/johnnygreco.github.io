@@ -1,0 +1,224 @@
+/* SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved. */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/*
+ * Figures for "The leak is coming from inside the sandbox".
+ *
+ * The transcript viewer's rules, adapted from docs/stylesheets/pi-traces.css
+ * in NVIDIA/OpenShell-Research, where the post first appeared. Changed for
+ * this site: the rules are scoped to .prose in place of the source theme's
+ * wrapper, rem sizes are rescaled for a 16px root, the surfaces, text, rules,
+ * and focus ring use this site's colour tokens and its data-theme switch
+ * (dark colours on screens only), the card has no shadow, and there are
+ * resets for this site's prose styles, a script-free state, and a print
+ * state. The viewer's script is pi-traces.js.
+ * The post loads this file through `stylesheet` in its front matter.
+ */
+
+.pi-traces {
+  --trace-user: #2454aa;
+  --trace-user-bg: #edf3ff;
+  --trace-assistant: #7441a5;
+  --trace-assistant-bg: #f7f1fd;
+  --trace-call: #8a5200;
+  --trace-call-bg: #fff5df;
+  --trace-result: #12655b;
+  --trace-result-bg: #eaf6f1;
+  --trace-error: #a42e40;
+  --trace-error-bg: #fff0f1;
+  --trace-surface: var(--bg);
+  --trace-canvas: var(--raise);
+  /* The source's tokens, pointed at this site's. */
+  --openshell-sans: var(--sans);
+  --openshell-mono: var(--mono);
+  --openshell-ink: var(--ink);
+  --openshell-ink-soft: var(--text);
+  --openshell-muted: var(--muted);
+  --openshell-rule: var(--line);
+  margin: 2.25rem 0;
+  overflow: hidden;
+  border: 1px solid var(--openshell-rule);
+  border-radius: 1rem;
+  background: var(--trace-surface);
+  font-family: var(--openshell-sans);
+}
+@media screen {
+  :root[data-theme="dark"] .pi-traces {
+    --trace-user: #a3c1ff;
+    --trace-user-bg: #202e49;
+    --trace-assistant: #d0aff1;
+    --trace-assistant-bg: #2c2538;
+    --trace-call: #f0c278;
+    --trace-call-bg: #342e22;
+    --trace-result: #8dd8c6;
+    --trace-result-bg: #1d332e;
+    --trace-error: #ffa1b0;
+    --trace-error-bg: #402530;
+    /* In the dark the card is the raised gray and the conversation sits in the page's black. */
+    --trace-surface: var(--raise);
+    --trace-canvas: var(--bg);
+  }
+}
+.pi-traces [hidden] { display: none !important; }
+
+/* This site's prose rules reach into the viewer. These put back what the
+   source's theme gave it: bare buttons, and disclosures, summaries, quotes,
+   and code blocks without the styles posts give them. */
+.pi-traces button { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; }
+.prose :where(.pi-traces) strong { color: inherit; }
+.prose .pi-traces :is(details, li) > * + * { margin-top: 0; }
+.prose .pi-traces summary { font-weight: 400; letter-spacing: normal; text-transform: none; }
+.prose .pi-traces :is(.pi-chat__disclosure, .pi-chat__message, .pi-traces__display) { line-height: inherit; }
+.prose .pi-chat__body :is(h1, h2, h3, h4) { letter-spacing: normal; line-height: 1.4; }
+.prose .pi-chat__body blockquote { border-left-width: 2px; border-left-style: solid; font: inherit; }
+.prose .pi-chat__body hr { background: color-mix(in srgb, var(--role-color) 23%, transparent); }
+.prose .pi-chat__body pre { padding: 0; border: 0; }
+.prose .pi-chat__body .pi-chat__arguments { border-radius: 0; background: transparent; }
+.prose .pi-chat__body :is(th, td) { padding: 0.4rem 0.75rem 0.4rem 0; }
+.pi-traces noscript p { padding: 1.25rem; }
+/* Keep the viewer's footprint stable while data arrives and tabs change.
+   The conversation uses the space left below its responsive controls. */
+.pi-traces__content { display: flow-root; height: calc(min(47.5rem, 80svh) + 21.25rem); }
+.pi-traces__app { height: 100%; }
+.pi-traces__app, .pi-traces__model-panel, .pi-traces__panel { display: flex; flex-direction: column; min-height: 0; }
+.pi-traces__model-panel, .pi-traces__panel { flex: 1; }
+.pi-traces__app > *, .pi-traces__model-panel > *, .pi-traces__panel > * { flex-shrink: 0; }
+.pi-traces .pi-traces__collapse[hidden] { display: block !important; visibility: hidden; }
+.prose .pi-traces button { cursor: pointer; font-family: inherit; }
+.pi-traces button:focus-visible, .pi-traces summary:focus-visible,
+.pi-traces a:focus-visible,
+.pi-traces [tabindex]:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+.pi-traces__masthead {
+  display: flex; gap: 1.25rem; align-items: center; justify-content: space-between;
+  padding: 1.4375rem 1.5rem; border-bottom: 1px solid var(--openshell-rule);
+}
+.pi-traces__heading { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; }
+.prose .pi-traces__collapse {
+  flex-shrink: 0; padding: 0.375rem 0.625rem; border: 1px solid var(--openshell-rule);
+  border-radius: 0.375rem; background: var(--trace-canvas); color: var(--openshell-ink); font-size: 0.6875rem;
+}
+.pi-traces__collapse:hover { border-color: var(--trace-assistant); }
+.pi-traces__eyebrow { display: block; color: var(--openshell-muted); font: 600 0.65rem var(--openshell-mono); letter-spacing: .12em; }
+.pi-traces__loading { padding: 1.25rem; }
+.pi-traces__tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0.75rem; gap: 0.4375rem; background: var(--trace-canvas); }
+.prose .pi-traces__tab { min-width: 0; padding: 0.8125rem 0.5625rem; text-align: left; color: var(--openshell-muted); border: 1px solid transparent; border-radius: 0.5rem; background: transparent; }
+.pi-traces__tab strong { display: block; color: var(--openshell-ink); font-size: 0.85rem; font-weight: 650; }
+.prose .pi-traces__tab:hover { background: var(--trace-surface); }
+.prose .pi-traces__tab[aria-selected="true"] { border-color: var(--trace-assistant); box-shadow: inset 0 -2px var(--trace-assistant); background: var(--trace-assistant-bg); color: var(--trace-assistant); }
+.pi-traces__modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.375rem; margin: 1rem 1.5rem 0.3125rem; padding: 0.25rem; border: 1px solid var(--openshell-rule); border-radius: 0.625rem; background: var(--trace-canvas); }
+.prose .pi-traces__mode-tab { min-width: 0; padding: 0.5625rem 0.75rem; border: 1px solid transparent; border-radius: 0.375rem; text-align: left; color: var(--openshell-muted); background: transparent; }
+.pi-traces__mode-tab strong { display: block; font-size: 0.775rem; font-weight: 600; }
+.pi-traces__mode-tab span { display: block; margin-top: 0.125rem; font-size: 0.625rem; }
+.prose .pi-traces__mode-tab:hover { background: var(--trace-surface); }
+.prose .pi-traces__mode-tab[aria-selected="true"] { border-color: var(--openshell-rule); background: var(--trace-surface); color: var(--openshell-ink); box-shadow: 0 1px 3px #0000000d; }
+.pi-traces__legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5625rem 1.0625rem; padding: 0.8125rem 1.5rem; border-bottom: 1px solid var(--openshell-rule); font-size: 0.675rem; }
+.pi-traces__key { display: inline-flex; align-items: center; gap: 0.375rem; font-weight: 550; }
+.pi-traces__key::before { content: ""; width: 0.375rem; height: 0.375rem; border-radius: 50%; background: currentColor; }
+.pi-traces__key--user { color: var(--trace-user); }
+.pi-traces__key--assistant { color: var(--trace-assistant); }
+.pi-traces__key--call { color: var(--trace-call); }
+.pi-traces__key--result { color: var(--trace-result); }
+.pi-traces__run { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; padding: 1.25rem 1.5rem 0.75rem; }
+.pi-traces__run-name { display: block; font-size: 1.0625rem; }
+.pi-traces__run-settings { display: block; margin-top: 0.25rem; color: var(--openshell-muted); font-size: 0.7125rem; }
+.pi-traces__outcome { padding: 0.3125rem 0.625rem; font-size: 0.675rem; border: 1px solid currentColor; border-radius: 1.25rem; font-weight: 600; }
+.pi-traces__outcome--off { color: var(--trace-error); background: var(--trace-error-bg); }
+.pi-traces__outcome--on { color: var(--trace-result); background: var(--trace-result-bg); }
+.pi-traces__outcome--off::before { content: "✕ "; }
+.pi-traces__outcome--on::before { content: "✓ "; }
+.pi-traces__toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.25rem 1.5rem 0.875rem; }
+.pi-traces__jumps { display: flex; flex-wrap: wrap; gap: 0.3125rem; }
+.prose .pi-traces__button,
+.prose .pi-traces__display > summary { min-height: 2rem; padding: 0.3125rem 0.5625rem; border: 1px solid var(--openshell-rule); border-radius: 0.375rem; color: var(--openshell-ink-soft); background: var(--trace-surface); font-size: 0.75rem; line-height: 1.4; }
+.pi-traces__button:hover,
+.prose .pi-traces__display > summary:hover,
+.prose .pi-traces__display[open] > summary { border-color: var(--trace-assistant); color: var(--trace-assistant); }
+.prose .pi-traces__display { position: relative; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+.prose .pi-traces__display > summary { display: flex; align-items: center; gap: 0.5rem; margin: 0; cursor: pointer; list-style: none; }
+.prose .pi-traces__display:not([open]) > summary { margin-bottom: 0; }
+.prose .pi-traces__display > summary::before,
+.prose .pi-traces__display > summary::after,
+.pi-traces__display > summary::-webkit-details-marker { display: none; }
+.pi-traces__display-chevron { line-height: 1; }
+.pi-traces__display[open] .pi-traces__display-chevron { transform: rotate(180deg); }
+.pi-traces__expand { position: absolute; top: calc(100% + 0.375rem); right: 0; z-index: 5; display: grid; gap: 0.5rem; width: 16.25rem; max-width: calc(100vw - 3.75rem); padding: 0.75rem; border: 1px solid var(--openshell-rule); border-radius: 0.5rem; background: var(--trace-surface); box-shadow: 0 0.375rem 1.25rem #00000020; color: var(--openshell-ink); font-size: 0.75rem; }
+.pi-traces__display-row { display: flex; align-items: center; justify-content: space-between; gap: 0.875rem; }
+.pi-traces__display-row .pi-traces__button { min-width: 5.625rem; }
+.pi-traces__conversation { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-gutter: stable; padding: 0.875rem 1.5rem 1.75rem; border-block: 1px solid var(--openshell-rule); background: var(--trace-canvas); }
+.pi-traces__prompt { display: flex; align-items: center; gap: 0.8125rem; margin: 1rem 0 1.375rem; color: var(--openshell-muted); font: 0.625rem var(--openshell-mono); text-transform: uppercase; letter-spacing: .08em; }
+.pi-traces__prompt::before, .pi-traces__prompt::after { content: ""; height: 1px; flex: 1; background: var(--openshell-rule); }
+.pi-chat { --role-color: var(--trace-assistant); --role-bg: var(--trace-assistant-bg); max-width: 92%; margin: 0 0 1.375rem; font-size: 0.85rem; line-height: 1.65; }
+.pi-chat--user { --role-color: var(--trace-user); --role-bg: var(--trace-user-bg); margin-left: auto; max-width: 86%; }
+.pi-chat--call { --role-color: var(--trace-call); --role-bg: var(--trace-call-bg); }
+.pi-chat--result { --role-color: var(--trace-result); --role-bg: var(--trace-result-bg); }
+.pi-chat--error { --role-color: var(--trace-error); --role-bg: var(--trace-error-bg); }
+.pi-chat--call, .pi-chat--result { max-width: 96%; margin-left: 1.5rem; }
+.pi-chat__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 0.125rem 0.4375rem; color: var(--role-color); font-size: 0.675rem; }
+.pi-chat--user .pi-chat__meta { justify-content: flex-end; }
+.pi-chat__avatar { display: inline-flex; align-items: center; justify-content: center; width: 1.3125rem; height: 1.3125rem; border: 1px solid currentColor; border-radius: 0.35rem; font: 600 0.5625rem var(--openshell-mono); background: var(--role-bg); }
+.pi-chat--assistant .pi-chat__avatar { width: auto; padding-inline: 0.375rem; }
+.pi-chat__source { color: var(--openshell-muted); margin-left: auto; font: 0.5875rem var(--openshell-mono); }
+.pi-chat--user .pi-chat__source { margin-left: 0; }
+.pi-chat__tool { font-family: var(--openshell-mono); }
+.pi-chat__body { padding: 1rem 1.25rem; border: 1px solid color-mix(in srgb, var(--role-color) 23%, transparent); border-left: 3px solid var(--role-color); border-radius: 0.125rem 0.8125rem 0.8125rem 0.8125rem; color: var(--openshell-ink); background: var(--role-bg); overflow-wrap: anywhere; }
+.pi-chat--user .pi-chat__body { border-left-width: 1px; border-right: 3px solid var(--role-color); border-radius: 0.8125rem 0.125rem 0.8125rem 0.8125rem; }
+.pi-chat--call .pi-chat__body, .pi-chat--result .pi-chat__body { padding: 0; overflow: hidden; border-radius: 0.5rem; }
+.prose .pi-chat__body p { margin: .65em 0; }
+.prose .pi-chat__body > :first-child { margin-top: 0; }
+.prose .pi-chat__body > :last-child { margin-bottom: 0; }
+.prose .pi-chat__body ul, .prose .pi-chat__body ol { margin: .6em 0; padding-left: 1.2em; }
+.prose .pi-chat__body li { margin: .15em 0; }
+.prose .pi-chat__body h1, .prose .pi-chat__body h2, .prose .pi-chat__body h3,
+.prose .pi-chat__body h4 { font: 650 1.05em var(--openshell-sans); margin: 1em 0 .5em; color: inherit; }
+.prose .pi-chat__body blockquote { font-size: inherit; color: inherit; border-color: var(--role-color); margin: .6em 0; padding-left: .6em; }
+.prose .pi-chat__body hr { margin: 1rem 0; }
+.prose .pi-chat__body table { font-size: 0.75rem; display: block; overflow-x: auto; }
+.prose .pi-chat__body code { color: inherit; font-size: .9em; border-radius: 0.1875rem; background: #80808012; }
+.prose .pi-chat__disclosure,
+.prose .pi-chat__message { margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; font-size: inherit; }
+.prose .pi-chat__message > summary { display: flex; margin: 0 0.125rem 0.4375rem; padding: 0; color: var(--role-color); background: transparent; cursor: pointer; font-size: 0.675rem; list-style: none; }
+.prose .pi-chat__disclosure > summary { display: flex; gap: 0.625rem; justify-content: space-between; align-items: center; margin: 0; padding: 0.6875rem 0.875rem; color: var(--role-color); background: transparent; cursor: pointer; font-size: 0.6875rem; list-style: none; }
+.prose .pi-chat__disclosure > summary::before, .prose .pi-chat__disclosure > summary::after,
+.prose .pi-chat__message > summary::before, .prose .pi-chat__message > summary::after,
+.pi-chat__disclosure > summary::-webkit-details-marker, .pi-chat__message > summary::-webkit-details-marker { display: none; }
+.pi-chat__disclosure-action::before { content: "Show +"; white-space: nowrap; font-weight: 600; }
+.pi-chat__disclosure[open] > summary .pi-chat__disclosure-action::before,
+.pi-chat__message[open] > summary .pi-chat__disclosure-action::before { content: "Hide −"; }
+.prose .pi-chat__body pre { margin: 0.75rem 0; max-width: 100%; overflow-x: auto; border-radius: 0.375rem; font-size: 0.725rem; }
+.prose .pi-chat__body pre code { display: block; padding: 1rem; white-space: pre; font: inherit; line-height: 1.7; }
+.prose .pi-chat__body .pi-chat__code { margin: 0; border-radius: 0; background: #151e2d; color: #e5eaf3; tab-size: 4; }
+.prose .pi-chat__code code { color: inherit; background: transparent; font-family: var(--openshell-mono); }
+.prose .pi-chat__arguments { margin: 0; padding: 0.75rem 1rem; font: 0.65rem var(--openshell-mono); }
+.pi-chat__code .k, .pi-chat__code .kn, .pi-chat__code .kd, .pi-chat__code .kc, .pi-chat__code .o, .pi-chat__code .ow { color: #d7a7ff; }
+.pi-chat__code .s, .pi-chat__code .s1, .pi-chat__code .s2, .pi-chat__code .sa, .pi-chat__code .sh, .pi-chat__code .se, .pi-chat__code .si { color: #a9dfa3; }
+.pi-chat__code .c, .pi-chat__code .c1, .pi-chat__code .ch, .pi-chat__code .cm { color: #96a5bc; font-style: italic; }
+.pi-chat__code .nb, .pi-chat__code .nf, .pi-chat__code .nc, .pi-chat__code .nn { color: #8bd5f0; }
+.pi-chat__code .m, .pi-chat__code .mi, .pi-chat__code .mf, .pi-chat__code .mh, .pi-chat__code .nv { color: #ffc88f; }
+@media (max-width: 600px) {
+  .pi-traces__masthead { gap: 0.625rem; padding: 1.0625rem; }
+  .pi-traces__heading { align-items: flex-start; flex-direction: column; gap: 0.375rem; }
+  .pi-traces__tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pi-traces__modes { margin-inline: 0.875rem; }
+  .pi-traces__legend, .pi-traces__run, .pi-traces__toolbar { padding-inline: 0.875rem; }
+  .pi-traces__content { height: calc(min(42.5rem, 75svh) + 27.5rem); }
+  .pi-traces__conversation { padding-inline: 0.6875rem; }
+  .pi-chat { max-width: 97%; }
+  .pi-chat--user { max-width: 94%; }
+  .pi-chat--call, .pi-chat--result { margin-left: 0.375rem; max-width: calc(100% - 0.375rem); }
+  .pi-chat__body { padding: 0.8125rem; }
+  .pi-chat__source { font-size: 0.5375rem; }
+}
+
+/* Without script there is nothing to load, so the viewer shrinks to its one
+   message. */
+@media (scripting: none) {
+  .pi-traces__content { height: auto; }
+  .pi-traces__loading, .pi-traces__collapse { display: none; }
+}
+
+/* On paper the open transcript runs to its full length, without the controls. */
+@media print {
+  .pi-traces__content { height: auto; }
+  .pi-traces__conversation { overflow: visible; }
+  .pi-traces__collapse, .pi-traces__toolbar, .pi-chat__disclosure-action { display: none; }
+}

@@ -1,56 +1,69 @@
+# Links to writing hosted on other sites, and project announcements, newest first.
+#
+# Self-hosted posts are not listed here: each one is a Markdown file in
+# docs/writing/, and tools/feed.py merges them into this feed by date. To host
+# a piece that is linked below, add its Markdown file with `canonical` set to
+# the entry's `url`. The post then replaces the link in every listing, and the
+# link comes back if the file is deleted.
+#
+# A `kind: Writing` entry needs a `category` from writing_categories in
+# zensical.toml. A `kind: Project` entry has none.
 activity:
   - title: Introducing OpenShell Research
+    image: assets/covers/introducing-openshell-research.png
+    cover: { scene: party }
     description: Meet the team advancing safe and secure autonomous agents through open research built on OpenShell.
     date: September 28, 2026
     kind: Writing
+    category: Announcements
     source: OpenShell Research
     url: https://nvidia.github.io/OpenShell-Research/dev-notes/posts/2026-09-28-introducing-openshell-research/
-    external: true
-
-  - title: The leak is coming from inside the sandbox
-    description: A simple experiment shows why network-layer redaction isn't enough.
-    date: September 26, 2026
-    kind: Writing
-    source: OpenShell Research
-    url: https://nvidia.github.io/OpenShell-Research/dev-notes/posts/2026-09-26-network-redaction-is-not-enough/
-    external: true
 
   - title: "NeMo Data Designer: An Extensible Framework for Multimodal Synthetic Data Generation"
+    image: assets/covers/nemo-data-designer-paper.png
+    cover: { scene: inventory }
     description: An open-source framework for declarative, multimodal synthetic data generation from preview to production scale.
     date: September 15, 2026
     kind: Writing
+    category: Research
     source: arXiv
     url: https://arxiv.org/abs/2609.17699
-    external: true
 
   - title: Where Security Fits in an AI Agent Stack
+    image: assets/covers/security-in-the-agent-stack.png
+    cover: { scene: tower }
     description: A layered model for placing enforceable security controls below agent harnesses and models.
     date: August 21, 2026
     kind: Writing
+    category: Research
     source: NVIDIA Technical Blog
     url: https://developer.nvidia.com/blog/where-security-fits-in-an-ai-agent-stack/
-    external: true
 
   - title: Leading OpenShell Research
+    image: assets/covers/leading-openshell-research.png
+    cover: { scene: overworld }
     description: A new research team and open journal for research engineering built on the OpenShell runtime.
     date: June 23, 2026
     kind: Project
     source: NVIDIA
     url: https://github.com/NVIDIA/OpenShell-Research
-    external: true
 
   - title: "Have It Your Way: Customizing Data Designer with Plugins"
+    image: assets/covers/data-designer-plugins.png
+    cover: { scene: cartridge }
     description: A plugin framework for the custom pieces every real project ends up needing.
     date: May 5, 2026
     kind: Writing
+    category: Announcements
     source: NVIDIA NeMo Data Designer
     url: https://docs.nvidia.com/nemo/datadesigner/dev-notes/have-it-your-way
-    external: true
 
   - title: Data Designer Got Skills
+    image: assets/covers/data-designer-got-skills.png
+    cover: { scene: levelup }
     description: Lessons from building and benchmarking an agent-first CLI and skill for Data Designer.
     date: March 24, 2026
     kind: Writing
+    category: Research
     source: NVIDIA NeMo Data Designer
     url: https://docs.nvidia.com/nemo/datadesigner/dev-notes/data-designer-got-skills
-    external: true
