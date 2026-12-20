@@ -1,193 +1,383 @@
-{% extends "base.html" %}
+{#-
+  Standalone page template. It deliberately does not extend the stock Zensical
+  theme: every page gets only the markup, stylesheet, and small theme script
+  defined here, plus search (the box in the header, the dialog near the end
+  of the body, and assets/search.js, which reads the search.json that
+  Zensical writes).
 
-{% block htmltitle %}
-  {% if page and page.title == "Johnny Greco" %}
-    <title>Johnny Greco</title>
-  {% else %}
-    {{ super() }}
-  {% endif %}
-{% endblock %}
+  Front matter:
+    layout: wide   The page supplies its own layout (homepage and indexes).
+    (default)      The page is prose: title, optional date/lede/cover, body.
 
-{% block extrahead %}
-  {{ super() }}
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Johnny Greco" />
-  <meta property="og:image" content="https://johnnygreco.dev/assets/me.png" />
-  <meta name="twitter:card" content="summary" />
-{% endblock %}
+  A page under writing/ is a self-hosted post. It also gets a category, a
+  byline that names any coauthors, an outline, and up to three other posts at
+  the end. A post first published elsewhere (source + canonical) credits the
+  original under the byline and names it as the canonical URL. tools/feed.py
+  reads the same front matter to build the listings, and fails the build when
+  a required field is missing.
 
-{% block scripts %}
-  {{ super() }}
-  <script>
-    (() => {
-      const skipLink = document.querySelector('.md-skip');
-      const skipTarget = skipLink
-        ? document.querySelector(decodeURIComponent(skipLink.hash))
-        : null;
-      if (skipTarget) {
-        skipTarget.tabIndex = -1;
-        skipLink.addEventListener('click', () => {
-          requestAnimationFrame(() => skipTarget.focus());
-        });
-      }
+  A page one folder below a post (writing/<post>/<page>/) accompanies that
+  post. It is laid out like one, links back to its post instead of to the
+  Writing page, and is listed nowhere. `author` names who wrote it, in place
+  of the site's author and photo.
 
-      const interactiveLabels = document.querySelectorAll(
-        '.md-header label[for="__drawer"], .md-header label[for="__search"], .md-header__option label'
-      );
+  Any page can add to the head with `stylesheet` (CSS for its own figures) and
+  `script` (an interactive figure it hosts), both paths relative to docs/.
+-#}
+{%- set meta = page.meta if page and page.meta else {} -%}
+{%- set url = page.url if page and page.url else "" -%}
+{%- set is_home = page and page.title and not page.url -%}
+{%- set is_post = url is startingwith("writing/") and url != "writing/" -%}
+{#- The post that a page one folder below it accompanies. Zensical lists the
+    Writing section last among such a page's ancestors. -#}
+{%- set parts = url | split("/") | list -%}
+{%- set found = namespace(post=none) -%}
+{%- if is_post and parts | length > 3 and page.ancestors -%}
+  {%- for other in (page.ancestors | last).children -%}
+    {%- if other.url == "writing/" ~ parts[1] ~ "/" -%}{%- set found.post = other -%}{%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+{%- set parent = found.post -%}
+{#- base_url is "." or ".." on pages and "/" on the 404 page. -#}
+{%- set root = base_url if base_url is endingwith("/") else base_url ~ "/" -%}
+{%- set site = config.site_name -%}
+{%- set description = meta.description or config.site_description -%}
 
-      for (const label of interactiveLabels) {
-        label.tabIndex = 0;
-        label.setAttribute('role', 'button');
-        label.addEventListener('keydown', (event) => {
-          if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault();
-            event.stopPropagation();
-            label.click();
-            if (label.closest('.md-header__option')) {
-              requestAnimationFrame(() => {
-                const visibleLabel = Array.from(
-                  document.querySelectorAll('.md-header__option label')
-                ).find((item) => item.offsetParent);
-                visibleLabel?.classList.add('jg-keyboard-focus');
-                visibleLabel?.focus();
-              });
-            }
-          }
-        });
-      }
+{#- A date is written 2026-09-26 or "September 26, 2026", and shown the second way. -#}
+{%- set months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] -%}
+{%- set date_raw = meta.date | string if meta.date else "" -%}
+{%- set date_iso = date_raw if date_raw | length == 10 and date_raw[4:5] == "-" else "" -%}
+{%- set date_text = months[(date_iso[5:7] | int) - 1] ~ " " ~ (date_iso[8:10] | int) ~ ", " ~ date_iso[:4] if date_iso else date_raw -%}
 
-      for (const input of document.querySelectorAll('.md-header__option .md-option')) {
-        input.tabIndex = -1;
-      }
+{#- A post with a generated cover finds it under its own file name, as in tools/feed.py. -#}
+{%- set slug = url | replace("writing/", "") | replace("/", "") if is_post else "" -%}
+{%- set cover = meta.image or ("assets/covers/" ~ slug ~ ".png" if is_post and meta.cover else "") -%}
+{#- A page that accompanies a post is shared with that post's cover. -#}
+{%- set share = cover -%}
+{%- if not share and parent and parent.meta -%}
+  {%- set share = parent.meta.image or ("assets/covers/" ~ parts[1] ~ ".png" if parent.meta.cover else "") -%}
+{%- endif -%}
 
-      document.addEventListener('pointerdown', () => {
-        for (const label of document.querySelectorAll('.jg-keyboard-focus')) {
-          label.classList.remove('jg-keyboard-focus');
+{#- The second-level headings, for the outline beside a post. -#}
+{%- set outline = page.toc if page and page.toc else [] -%}
+{%- set outline = outline[0].children if outline | length == 1 and outline[0].level == 1 else outline -%}
+{%- set show_outline = is_post and meta.toc != false and outline | length >= 3 -%}
+
+{#- The other posts, newest first, for the end of a post. Zensical hands the
+    template every page's front matter. A date is normalised to 2026-09-26
+    first, so that either way of writing one sorts. -#}
+{%- set others = namespace(items=[]) -%}
+{%- if is_post and not parent and page.ancestors -%}
+  {%- for other in page.ancestors[0].children -%}
+    {%- if not other.is_index and other.url != url and other.meta and other.meta.date -%}
+      {%- set raw = other.meta.date | string -%}
+      {%- if raw | length == 10 and raw[4:5] == "-" -%}
+        {%- set key = raw -%}
+      {%- else -%}
+        {%- set words = raw | replace(",", "") | split(" ") | list -%}
+        {%- set month = namespace(n=0) -%}
+        {%- for name in months %}{% if name == words[0] %}{% set month.n = loop.index %}{% endif %}{% endfor -%}
+        {%- set key = words[2] ~ "-" ~ ("0" ~ month.n)[-2:] ~ "-" ~ ("0" ~ words[1])[-2:] -%}
+      {%- endif -%}
+      {%- set others.items = others.items + [{"key": key, "page": other}] -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+{%- set more = (others.items | sort(attribute="key", reverse=true))[:3] -%}
+<!doctype html>
+<html lang="{{ config.theme.language or 'en' }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% block htmltitle -%}
+      {%- if is_home -%}
+        <title>{{ site }} — {{ config.extra.tagline }}</title>
+      {%- elif page and page.title -%}
+        <title>{{ page.title | striptags }} · {{ site }}</title>
+      {%- else -%}
+        <title>{{ site }}</title>
+      {%- endif -%}
+    {%- endblock %}
+    <meta name="description" content="{{ description }}">
+    <meta name="author" content="{{ meta.author or config.site_author }}">
+    {% if meta.canonical -%}
+      <link rel="canonical" href="{{ meta.canonical }}">
+    {%- elif page and page.canonical_url -%}
+      <link rel="canonical" href="{{ page.canonical_url }}">
+    {%- endif %}
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#fcfcfd" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0c0c0e" media="(prefers-color-scheme: dark)">
+    <meta property="og:type" content="{{ 'article' if meta.date or is_post else 'website' }}">
+    <meta property="og:site_name" content="{{ site }}">
+    <meta property="og:title" content="{{ page.title | striptags if page and page.title and not is_home else site }}">
+    <meta property="og:description" content="{{ description }}">
+    {% if date_iso -%}
+      <meta property="article:published_time" content="{{ date_iso }}">
+    {%- endif %}
+    {% if share is endingwith(".png") -%}
+      <meta property="og:image" content="{{ config.site_url }}{{ share }}">
+      <meta name="twitter:card" content="summary_large_image">
+    {%- else -%}
+      <meta property="og:image" content="{{ config.site_url }}assets/me.png">
+      <meta name="twitter:card" content="summary">
+    {%- endif %}
+    <link rel="icon" href="{{ root }}favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="{{ root }}apple-touch-icon.png">
+    <script>
+      (function () {
+        var theme;
+        try { theme = localStorage.getItem("theme"); } catch (error) {}
+        if (theme !== "light" && theme !== "dark") {
+          theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         }
-      });
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+    {% for path in config.extra_css -%}
+      <link rel="stylesheet" href="{{ path | url }}">
+    {%- endfor %}
+    {#- A post with figures of its own can bring a stylesheet for them. -#}
+    {% if meta.stylesheet -%}
+      <link rel="stylesheet" href="{{ meta.stylesheet | url }}">
+    {%- endif %}
+    <link rel="preload" href="{{ root }}assets/fonts/Inter-Variable.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ root }}assets/fonts/Newsreader-Variable.woff2" as="font" type="font/woff2" crossorigin>
+    {#- Search: the box in the header. It fetches the index when first opened. -#}
+    <script src="{{ root }}assets/search.js" defer></script>
+    {#- And a script, when it hosts an interactive figure itself. -#}
+    {% if meta.script -%}
+      <script src="{{ meta.script | url }}" defer></script>
+    {%- endif %}
+    {% if url == "writing/" -%}
+      {#- The category filter: choosing a category hides the cards filed elsewhere. -#}
+      <style>
+        {%- for name in config.extra.writing_categories %}
+        {%- set id = name | lower | replace(" ", "-") %}
+        .writing:has(#filter-{{ id }}:checked) [data-category]:not([data-category="{{ id }}"]) { display: none; }
+        {%- endfor %}
+      </style>
+    {%- endif %}
+    {#- A browser that can gets a head start on a page whose link is hovered. -#}
+    <script type="speculationrules">
+      {"prerender": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/beacon/*"}}]}, "eagerness": "moderate"}]}
+    </script>
+    {% block extrahead %}{% endblock %}
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to content</a>
 
-      const drawer = document.querySelector('#__drawer');
-      const drawerTrigger = document.querySelector('.md-header label[for="__drawer"]');
-      const search = document.querySelector('#__search');
-      const searchTrigger = document.querySelector('.md-header label[for="__search"]');
-      const searchControls = Array.from(
-        document.querySelectorAll('.md-header label[for="__search"], .md-search__button')
-      );
-      let searchReturnTarget = null;
-      const drawerFocusables = Array.from(
-        document.querySelectorAll('.md-sidebar--primary a, .md-sidebar--primary label')
-      );
-      const drawerItems = Array.from(
-        document.querySelectorAll(
-          '.md-sidebar--primary a.md-nav__link, .md-sidebar--primary label.md-nav__link'
-        )
-      );
-      let drawerWasOpen = false;
-      const syncDrawerFocus = () => {
-        const usesDrawer = Boolean(drawerTrigger && drawerTrigger.offsetParent);
-        if (!usesDrawer && drawer?.checked) drawer.checked = false;
-        const drawerIsOpen = usesDrawer && Boolean(drawer && drawer.checked);
-        const enabled = !usesDrawer || drawerIsOpen;
-        for (const item of drawerFocusables) item.tabIndex = -1;
-        if (enabled) {
-          for (const item of drawerItems) item.tabIndex = 0;
-          if (!usesDrawer) {
-            for (const item of drawerFocusables) {
-              if (item.matches('a, label.md-nav__link')) item.tabIndex = 0;
-            }
-          }
-        }
-        drawerTrigger?.setAttribute('aria-expanded', String(drawerIsOpen));
+    <header class="site-header">
+      <div class="shell site-header__inner">
+        <a class="brand" href="{{ root }}" aria-label="{{ site }}, home" title="Home"{% if is_home %} aria-current="page"{% endif %}>
+          <img class="brand__mark" src="{{ root }}assets/ufo.svg" alt="" width="66" height="36">
+        </a>
+        <nav class="site-nav" aria-label="Primary">
+          <a href="{{ root }}writing/"{% if url is startingwith("writing/") %} aria-current="{{ 'page' if url == 'writing/' else 'true' }}"{% endif %}>Writing</a>
+          <a href="{{ root }}projects/"{% if url is startingwith("projects/") %} aria-current="{{ 'page' if url == 'projects/' else 'true' }}"{% endif %}>Projects</a>
+        </nav>
+        <button class="search-open" type="button" aria-label="Search" aria-haspopup="dialog" aria-controls="site-search" aria-keyshortcuts="/">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5"/>
+            <path d="m16 16 4.5 4.5"/>
+          </svg>
+          <span class="search-open__label">Search</span>
+          <kbd class="search-open__key" aria-hidden="true">/</kbd>
+        </button>
+        <button class="theme-toggle" type="button" aria-label="Toggle theme">
+          <svg class="theme-toggle__sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.2"/>
+            <path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/>
+          </svg>
+          <svg class="theme-toggle__moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 14.2A8.3 8.3 0 0 1 9.8 4 8.3 8.3 0 1 0 20 14.2Z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
 
-        if (drawerIsOpen && !drawerWasOpen) {
-          requestAnimationFrame(() => {
-            document.querySelector('.md-sidebar--primary a.md-nav__link')?.focus();
+    <main class="shell site-main" id="content" tabindex="-1">
+      {% block content %}
+        {% if meta.layout == "wide" %}
+          {{ page.content }}
+        {% else %}
+          <article class="article">
+            <header class="article__head">
+              {% if parent %}
+                <a class="article__back" href="{{ root }}{{ parent.url }}"><span aria-hidden="true">←</span> {{ parent.title }}</a>
+              {% elif is_post %}
+                <a class="article__back" href="{{ root }}writing/"><span aria-hidden="true">←</span> Writing</a>
+              {% endif %}
+              {% if date_text %}
+                <p class="meta article__meta">
+                  {%- if meta.category %}<span>{{ meta.category }}</span>{% endif -%}
+                  <time{% if date_iso %} datetime="{{ date_iso }}"{% endif %}>{{ date_text }}</time>
+                </p>
+              {% endif %}
+              {% if "<h1" not in page.content %}
+                <h1>{{ page.title }}</h1>
+              {% endif %}
+              {% if date_text and (meta.subtitle or meta.description) %}
+                <p class="article__lede">{{ meta.subtitle or meta.description }}</p>
+              {% endif %}
+              {% if is_post %}
+                <div class="byline">
+                  {% if not meta.author -%}
+                    <img class="byline__avatar" src="{{ root }}assets/me-160.jpg" alt="" width="160" height="160" decoding="async">
+                  {%- endif %}
+                  <p class="byline__text">
+                    <span class="byline__name">{{ meta.author or config.site_author }}</span>
+                    {#- "with A", "with A and B", "with A, B, and C" -#}
+                    {% if meta.coauthors -%}
+                      <span class="byline__with">with {% for name in meta.coauthors -%}
+                        {{ name }}{% if not loop.last %}{{ ", " if meta.coauthors | length > 2 else " " }}{% endif %}{% if loop.revindex == 2 %}and {% endif %}
+                      {%- endfor %}</span>
+                    {%- endif %}
+                    {% if meta.canonical -%}
+                      <span class="byline__origin">Originally published on <a href="{{ meta.canonical }}" target="_blank" rel="noopener noreferrer">{{ meta.source }} <span class="arrow" aria-hidden="true">↗</span></a></span>
+                    {%- endif %}
+                  </p>
+                </div>
+              {% endif %}
+            </header>
+            {% if cover %}
+              <img class="article__cover" src="{{ cover | url }}" alt="" width="1536" height="960" fetchpriority="high" style="view-transition-name: cover-{{ slug }}">
+            {% endif %}
+            <div class="article__body">
+              {% if show_outline %}
+                <nav class="toc" aria-label="On this page">
+                  <details>
+                    <summary>On this page</summary>
+                    <ol>
+                      {% for item in outline -%}
+                        <li><a href="{{ item.url }}">{{ item.title }}</a></li>
+                      {%- endfor %}
+                    </ol>
+                  </details>
+                </nav>
+                <nav class="outline" aria-labelledby="outline-title">
+                  <div class="outline__inner">
+                    <p class="outline__title" id="outline-title">On this page</p>
+                    <ol>
+                      {% for item in outline -%}
+                        <li><a href="{{ item.url }}">{{ item.title }}</a></li>
+                      {%- endfor %}
+                    </ol>
+                  </div>
+                </nav>
+              {% endif %}
+              <div class="prose">
+                {{ page.content }}
+              </div>
+            </div>
+            {% if is_post %}
+              <footer class="article__foot">
+                {% if parent -%}
+                  <a class="text-link" href="{{ root }}{{ parent.url }}"><span aria-hidden="true">←</span> Back to the post</a>
+                {%- else -%}
+                  <a class="text-link" href="{{ root }}writing/"><span aria-hidden="true">←</span> All writing</a>
+                {%- endif %}
+                {% if meta.canonical -%}
+                  <a class="text-link" href="{{ meta.canonical }}" target="_blank" rel="noopener noreferrer">Read on {{ meta.source }} <span class="arrow" aria-hidden="true">↗</span></a>
+                {%- endif %}
+              </footer>
+              {% if more | length %}
+                <section class="more-writing" aria-labelledby="more-writing-title">
+                  <h2 class="section__label" id="more-writing-title">More writing</h2>
+                  {% for entry in more -%}
+                    {%- set other = entry.page -%}
+                    {%- set other_slug = other.url | replace("writing/", "") | replace("/", "") -%}
+                    {%- set other_image = other.meta.image or ("assets/covers/" ~ other_slug ~ ".png" if other.meta.cover else "assets/covers/default.png") -%}
+                    <a class="row" href="{{ root }}{{ other.url }}">
+                      <div class="row__media" style="view-transition-name: cover-{{ other_slug }}"><img src="{{ root }}{{ other_image }}" alt="" width="1536" height="960" loading="lazy" decoding="async"></div>
+                      <div class="row__body">
+                        <p class="meta"><span>{{ other.meta.category }}</span><time datetime="{{ entry.key }}">{{ months[(entry.key[5:7] | int) - 1][:3] }} {{ entry.key[8:10] | int }}, {{ entry.key[:4] }}</time></p>
+                        <h3 class="row__title">{{ other.title }}</h3>
+                        <p class="row__text">{{ other.meta.description }}</p>
+                      </div>
+                    </a>
+                  {%- endfor %}
+                </section>
+              {% endif %}
+            {% endif %}
+          </article>
+        {% endif %}
+      {% endblock %}
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell site-footer__inner">
+        <p class="site-footer__brand">
+          <span>{{ site }}</span>
+          <span>{{ config.extra.tagline }}</span>
+        </p>
+        <nav class="site-footer__links" aria-label="Site">
+          <a href="{{ root }}writing/">Writing</a>
+          <a href="{{ root }}projects/">Projects</a>
+          <a href="{{ root }}activity/">Activity</a>
+        </nav>
+        <nav class="site-footer__links" aria-label="Elsewhere">
+          {% for item in config.extra.social -%}
+            <a href="{{ item.link }}"{% if item.link is startingwith("http") %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.name }}</a>
+          {%- endfor %}
+        </nav>
+      </div>
+    </footer>
+
+    <dialog class="search" id="site-search" aria-label="Search">
+      <form class="search__form" role="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5"/>
+          <path d="m16 16 4.5 4.5"/>
+        </svg>
+        <input class="search__input" type="search" name="q" placeholder="Search writing and projects" aria-label="Search this site" aria-controls="site-search-results" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+        <button class="search__close" type="button" aria-label="Close search"><kbd aria-hidden="true">Esc</kbd></button>
+      </form>
+      <p class="search__status" role="status"></p>
+      <ol class="search__results" id="site-search-results"></ol>
+    </dialog>
+
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var button = document.querySelector(".theme-toggle");
+        var system = matchMedia("(prefers-color-scheme: dark)");
+        var still = matchMedia("(prefers-reduced-motion: reduce)");
+        // Label the button, and give the browser's own chrome the page colour,
+        // which the two theme-color tags can only match to the system setting.
+        function sync() {
+          button.setAttribute(
+            "aria-label",
+            root.dataset.theme === "dark" ? "Switch to light theme" : "Switch to dark theme"
+          );
+          var colour = getComputedStyle(root).getPropertyValue("--bg").trim();
+          document.querySelectorAll('meta[name="theme-color"]').forEach(function (tag) {
+            tag.content = colour;
           });
-        } else if (!drawerIsOpen && drawerWasOpen && usesDrawer) {
-          drawerTrigger?.focus();
         }
-
-        drawerWasOpen = drawerIsOpen;
-      };
-
-      if (drawer) {
-        syncDrawerFocus();
-        drawer.addEventListener('change', syncDrawerFocus);
-        window.addEventListener('resize', syncDrawerFocus);
-      }
-
-      const setSearchExpanded = (expanded) => {
-        for (const control of searchControls) {
-          control.setAttribute('aria-expanded', String(expanded));
+        function show(theme) {
+          root.dataset.theme = theme;
+          sync();
         }
-      };
-      const visibleSearchControl = () =>
-        searchControls.find((control) => control.offsetParent) || searchTrigger;
-
-      for (const control of searchControls) {
-        control.addEventListener('pointerdown', () => {
-          searchReturnTarget = control;
-          setSearchExpanded(true);
-        });
-        control.addEventListener('keydown', (event) => {
-          if (event.key === 'Enter' || event.key === ' ') {
-            searchReturnTarget = control;
-            setSearchExpanded(true);
+        sync();
+        button.addEventListener("click", function () {
+          var next = root.dataset.theme === "dark" ? "light" : "dark";
+          try { localStorage.setItem("theme", next); } catch (error) {}
+          // The two themes cross-fade where the browser can do that.
+          if (document.startViewTransition && !still.matches) {
+            document.startViewTransition(function () { show(next); });
+          } else {
+            show(next);
           }
         });
-      }
-
-      setSearchExpanded(Boolean(search?.checked));
-      search?.addEventListener('change', () => {
-        setSearchExpanded(search.checked);
-      });
-
-      document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && (search?.checked || searchReturnTarget)) {
-          if (search?.checked) {
-            search.checked = false;
-            search.dispatchEvent(new Event('change', { bubbles: true }));
+        system.addEventListener("change", function (event) {
+          var stored;
+          try { stored = localStorage.getItem("theme"); } catch (error) {}
+          if (stored !== "light" && stored !== "dark") {
+            show(event.matches ? "dark" : "light");
           }
-          const returnTarget = searchReturnTarget?.offsetParent
-            ? searchReturnTarget
-            : visibleSearchControl();
-          setSearchExpanded(false);
-          requestAnimationFrame(() => requestAnimationFrame(() => {
-            returnTarget?.focus();
-            searchReturnTarget = null;
-          }));
-        }
-
-        const usesDrawer = Boolean(drawerTrigger && drawerTrigger.offsetParent);
-        if (!usesDrawer || !drawer?.checked) return;
-
-        if (event.key === 'Escape') {
-          event.preventDefault();
-          drawer.checked = false;
-          drawer.dispatchEvent(new Event('change', { bubbles: true }));
-          return;
-        }
-
-        if (event.key !== 'Tab') return;
-        const focusableItems = drawerItems.filter(
-          (item) => item.tabIndex >= 0 && item.offsetParent
-        );
-        if (!focusableItems.length) return;
-
-        const first = focusableItems[0];
-        const last = focusableItems[focusableItems.length - 1];
-        if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first.focus();
-        } else if (!focusableItems.includes(document.activeElement)) {
-          event.preventDefault();
-          first.focus();
-        }
-      });
-
-    })();
-  </script>
-{% endblock %}
+        });
+      })();
+    </script>
+  </body>
+</html>

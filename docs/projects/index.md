@@ -1,24 +1,20 @@
 ---
 title: Projects
 description: Selected projects from Johnny Greco.
-hide:
-  - navigation
-  - toc
+layout: wide
 ---
 
-# Projects
+{% import "cards.html" as cards %}
 
-Research, open-source tools, and experiments I’ve helped build.
+<header class="page-head">
+  <h1>Projects</h1>
+  <p>Research, open-source tools, and experiments I’ve helped build.</p>
+</header>
 
-<div class="projects-grid">
-{% for project in projects %}
-  <a class="project-index-card" href="{{ project.url }}" target="_blank" rel="noopener noreferrer">
-    <img src="../{{ project.image }}" alt="{{ project.name }} project preview">
-    <div>
-      <span>{{ project.owner }} · {{ project.language }}</span>
-      <h2>{{ project.name }} <span aria-hidden="true">↗</span></h2>
-      <p>{{ project.description }}</p>
-    </div>
-  </a>
-{% endfor %}
-</div>
+<section class="section section--first" aria-label="All projects">
+  <div class="grid">
+  {% for item in projects %}
+    {{ cards.project(item, "../", eager=loop.index <= 3) }}
+  {% endfor %}
+  </div>
+</section>
