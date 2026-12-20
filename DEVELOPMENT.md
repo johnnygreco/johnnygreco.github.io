@@ -331,7 +331,7 @@ cover: { scene: overworld, seed: 12 }
 | `dome` | An agent at a desk inside a glass dome on another planet. |
 | `galaxy` | A spiral galaxy over a small observatory, with the astronaut terrier looking up. |
 | `lighthouse` | A lighthouse beam sweeping over boats at night. |
-| `factory` | A machine feeding shapes down a conveyor to an inspector. |
+| `factory` | A machine feeding shapes down a conveyor to an inspector with a magnifying glass. |
 | `keys` | A piano keyboard with notes falling toward it. |
 | `signal` | Two agents in sealed rooms, passing a file as pulses through the ground they share. |
 | `telescope` | A crab riding a space telescope, pointed at a star cluster over a blue planet. |
@@ -342,9 +342,10 @@ To add a scene, write a function in `tools/covers.py` that draws on the 96x60
 canvas using the colour names in `PALETTE`, and register it in `SCENES`.
 Sprites are small ASCII maps, so they can be edited as text.
 
-Two characters recur. The agent is a robot in a fedora and trench coat
-(`AGENT`, `BIG_AGENT`, and `MINI_AGENT`), and `agent_legend("tan")` picks its
-coat: tan, sky, rose, gold, lime, or white, each with a matching hat. The
+Two characters recur. The agent is a robot inspector: a screen for a face
+with two lit eyes, a fedora, and a belted trench coat (`AGENT`, `BIG_AGENT`,
+and `MINI_AGENT`). `agent_legend("tan")` picks its coat: tan, sky, rose, gold,
+lime, or white, each with a matching hat. The
 mascot is a Boston terrier in a space helmet (`ASTRO_TERRIER`, and
 `SMALL_TERRIER` where the sky is dark).
 
@@ -411,7 +412,8 @@ route-specific container widths.
 
 The palette is black, white, and gray, with violet as the one accent. `--bg`,
 `--raise`, `--line`, `--text`, `--muted`, and `--ink` are the neutrals;
-`--accent` colours hovers, focus rings, and selection; `--tint` and
+`--accent` colours hovers, focus rings, selection, and the short rule beside
+the homepage subtitle; `--tint` and
 `--tint-ink` sit behind the few things that are marked, such as the Latest
 flag and the chosen category filter.
 
