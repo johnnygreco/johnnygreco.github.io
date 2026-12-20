@@ -1,7 +1,21 @@
 {% extends "main.html" %}
 
+{% block htmltitle %}
+  <title>Page not found · {{ config.site_name }}</title>
+{% endblock %}
+
 {% block content %}
-  <div class="site-page" id="__skip" tabindex="-1">
-    <h1>404 - Not found</h1>
-  </div>
+  <section class="not-found">
+    <div class="not-found__body">
+      <p class="eyebrow">404</p>
+      <h1>This page doesn’t exist.</h1>
+      <p>The link may be out of date, or the page may have moved.</p>
+      <p class="not-found__links">
+        <a class="text-link" href="{{ root }}">Back to the homepage <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="text-link" href="{{ root }}writing/">Browse the writing <span class="arrow" aria-hidden="true">→</span></a>
+      </p>
+    </div>
+    {#- Drawn by tools/covers.py (the `adrift` scene). -#}
+    <img class="not-found__art" src="{{ root }}assets/covers/not-found.png" alt="" width="1536" height="960">
+  </section>
 {% endblock %}
