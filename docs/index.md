@@ -8,8 +8,8 @@ layout: wide
 
 <section class="hero">
   <p class="hero__who"><img class="hero__avatar" src="assets/me-320.jpg" alt="" width="320" height="320" decoding="async">Johnny Greco</p>
-  <h1 class="hero__title">AI researcher and builder.</h1>
-  <p class="hero__subtitle">Working on AI safety and security.</p>
+  <h1 class="hero__title">AI researcher and builder</h1>
+  <p class="hero__subtitle">Working on AI safety and security</p>
   <ul class="hero__links" aria-label="Find Johnny elsewhere" data-search-exclude>
   {% for item in social %}
     <li><a href="{{ item.link }}"{% if item.link.startswith("http") %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.name }}</a></li>

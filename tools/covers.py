@@ -202,50 +202,60 @@ class Canvas:
 # Sprites
 # --------------------------------------------------------------------------
 
-# The agent: a robot in a fedora and trench coat. h hat and shoes, a hat band
-# and tie, v visor, e eyes and buckle, w/m face, b/s coat and its shadow.
+# The agent: a robot inspector. Its face is a dark screen with two lit eyes,
+# framed in metal with a bolt at each ear, under a fedora, and it wears a
+# belted trench coat with the collar turned up. h hat, a hat band and tie,
+# m/n/w the metal of its head, hands, and feet, v screen, e eyes, g ear bolts
+# and belt buckle, b/s coat and its shadow, k lapels and belt, x shirt.
 AGENT = [
-    "..hhhhh..",
-    "..aaaaa..",
-    "hhhhhhhhh",
-    "..vevev..",
-    "..wwwwm..",
-    ".bbwwmss.",
-    ".bbsabss.",
-    "bbbsabsss",
-    "b.bbsbs.s",
-    "..bbsbs..",
-    ".bbbsbss.",
-    "..hh.hh..",
+    "...hhhhh...",
+    "..hhhhhhh..",
+    "..aaaaaaa..",
+    "hhhhhhhhhhh",
+    ".gmvvvvvng.",
+    ".gmeeveeng.",
+    "..meeveen..",
+    ".bmvvvvvns.",
+    ".bbnmmmnss.",
+    "bbbbkakbbss",
+    "bb.bbabb.ss",
+    "bb.kkgkk.ss",
+    "mm.bbbbs.nn",
+    "...bbbbs...",
+    "..bbbbbss..",
+    "...nn.nn...",
 ]
 
 BIG_AGENT = [
-    "....hhhhhhh....",
+    ".....hhhhh.....",
     "....hhhhhhh....",
     "....aaaaaaa....",
     ".hhhhhhhhhhhhh.",
-    "...wwwwwwwwm...",
-    "...vvvvvvvvv...",
-    "...veevvveev...",
-    "...wwwwwwwmm...",
-    "..bbwwwwwmmss..",
-    "..bbbswaswsss..",
-    ".bbbbbsasbssss.",
-    ".bb.bbbabbs.ss.",
-    ".bb.hhhehhh.ss.",
-    ".ww.bbbbbss.mm.",
-    "....bbbbbss....",
-    "...bbbbbbsss...",
-    "....hhh.hhh....",
+    "...wmmmmmmmn...",
+    "..gmvvvvvvvng..",
+    "..gmeevvveeng..",
+    "...meevvveen...",
+    "..bmvvvvvvvns..",
+    ".bbbnmmmmmnsss.",
+    ".bbbbkxaxkbsss.",
+    ".bbbbbkakbbsss.",
+    ".bb.bbbabbb.ss.",
+    ".bb.kkkgkkk.ss.",
+    ".bb.bbbbbbs.ss.",
+    ".mm.bbbbbbs.nn.",
+    "....bbbbbbs....",
+    "...bbbbbbbss...",
+    "....nnn.nnn....",
 ]
 
 MINI_AGENT = [
     ".hhh.",
+    ".aaa.",
     "hhhhh",
-    ".eve.",
-    "bbbbs",
-    ".bbs.",
-    ".b.s.",
+    "vevev",
+    "bbabs",
+    "bbbss",
+    ".n.n.",
 ]
 
 # Coat, its shadow, and the hat that goes with it.
@@ -261,7 +271,10 @@ AGENT_COLOURS = {
 
 def agent_legend(colour: str, accent: str = "red", eye: str = "cream") -> Legend:
     coat, shadow, hat = AGENT_COLOURS[colour]
-    return {"b": coat, "s": shadow, "h": hat, "a": accent, "v": "void", "e": eye, "w": "white", "m": "mist"}
+    return {
+        "b": coat, "s": shadow, "h": hat, "k": hat, "a": accent, "v": "void", "e": eye,
+        "w": "white", "m": "mist", "n": "haze", "g": "gold", "x": "white",
+    }  # fmt: skip
 
 
 # The site's mascot: a Boston terrier in a space helmet. pixel_svg() writes
@@ -343,6 +356,18 @@ UFO_LEGEND = {
     "o": "haze", "w": "white", "i": "ice", "s": "sky", "l": "lime", "k": "void",
     "h": "white", "m": "mist", "d": "dusk", "g": "gold",
 }  # fmt: skip
+
+# The inspector's magnifying glass, held out to the left. o rim, w/i glass,
+# t handle.
+MAGNIFIER = [
+    ".ooo...",
+    "owiio..",
+    "oiiio..",
+    "oiiio..",
+    ".ooo...",
+    "....t..",
+    ".....t.",
+]
 
 DOCUMENT = [
     "wwww..",
@@ -607,7 +632,7 @@ def party(c: Canvas, rng: random.Random) -> None:
         c.dither(cx - 4 - i, gy + i, 9 + 2 * i, 1, "gold", 0.75 - i * 0.15)
 
     for i, colour in enumerate(["sky", "rose", "gold", "lime"]):
-        c.sprite(8 + i * 12, gy - 12, AGENT, agent_legend(colour))
+        c.sprite(3 + i * 13, gy - len(AGENT), AGENT, agent_legend(colour))
 
 
 def dungeon(c: Canvas, rng: random.Random) -> None:
@@ -655,8 +680,8 @@ def dungeon(c: Canvas, rng: random.Random) -> None:
         x += 7 if big else 5
         n += 1
 
-    c.sprite(34, door + 6, AGENT, agent_legend("tan"))
-    bubble(c, 44, door + 3)
+    c.sprite(34, y1 - 4 - len(AGENT), AGENT, agent_legend("tan"))
+    bubble(c, 46, door + 4)
 
 
 def inventory(c: Canvas, rng: random.Random) -> None:
@@ -706,7 +731,7 @@ def tower(c: Canvas, rng: random.Random) -> None:
 
     options = [("gold", "orange", "cream"), ("rose", "crimson", "white"), ("lime", "green", "cream"), ("orange", "red", "cream")]
     floors = rng.sample(options, 3)
-    left, right, base, storey = 30, 66, 44, 9
+    left, right, base, storey = 30, 66, 45, 8
     fx, fw = left - 5, right - left + 10  # foundation: stone blocks and a shield
     for y in range(base, 54):
         for x in range(fx, fx + fw):
@@ -726,15 +751,15 @@ def tower(c: Canvas, rng: random.Random) -> None:
         c.vline(x + w - 1, top, storey, shadow)
         for k in range(3):
             wx = x + 4 + k * ((w - 11) // 2)
-            c.rect(wx, top + 3, 3, 4, "void")
-            c.px(wx + 1, top + 4, "cream")
-            c.px(wx + 1, top + 5, "gold")
+            c.rect(wx, top + 2, 3, 4, "void")
+            c.px(wx + 1, top + 3, "cream")
+            c.px(wx + 1, top + 4, "gold")
     top = base - 3 * storey
     x, w = left + 4, right - left - 8
     for k in range(0, w, 4):  # battlements
         c.rect(x + k, top - 3, 2, 3, "mist")
         c.px(x + k, top - 3, "white")
-    c.sprite(W // 2 - 8, top - 15, AGENT, agent_legend("tan"))
+    c.sprite(W // 2 - 9, top - 3 - len(AGENT), AGENT, agent_legend("tan"))
     c.vline(right - 9, top - 14, 11, "umber")
     c.rect(right - 8, top - 14, 6, 4, "red")
     c.rect(right - 8, top - 12, 6, 1, "crimson")
@@ -803,9 +828,9 @@ def overworld(c: Canvas, rng: random.Random) -> None:
                 c.sprite(x - 3, y + 2, CASTLE, legend, flip=flipped)
 
     road = [col for col, tile in enumerate(rows[4]) if tile == "p"]
-    walkers = road[-3:][::-1] if not flipped else road[:3]
+    walkers = road[::-2] if not flipped else road[::2]  # every other tile, the leader nearest the castle
     for col, colour in zip(walkers, ["gold", "rose", "sky"]):
-        c.sprite(col * size, 4 * size - 1, MINI_AGENT, agent_legend(colour), flip=flipped)
+        c.sprite(col * size, 5 * size - 1 - len(MINI_AGENT), MINI_AGENT, agent_legend(colour), flip=flipped)
 
 
 def cartridge(c: Canvas, rng: random.Random) -> None:
@@ -871,7 +896,7 @@ def levelup(c: Canvas, rng: random.Random) -> None:
     c.hline(36, 50, 24, "white")
     c.rect(38, 53, 20, 7, "haze")
     c.dither(38, 53, 20, 7, "dusk", 0.5)
-    c.sprite(41, 33, BIG_AGENT, agent_legend("sky"))
+    c.sprite(41, 50 - len(BIG_AGENT), BIG_AGENT, agent_legend("sky"))
     for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
         c.sprite(44 + dx, 20 + dy, STAR, {"y": "red", "Y": "red"})
     c.sprite(44, 20, STAR, {"y": "cream", "Y": "white"})
@@ -914,7 +939,7 @@ def dome(c: Canvas, rng: random.Random) -> None:
     for i, w in enumerate((5, 3, 6)):
         c.hline(56, 33 + i * 2 - (1 if i > 1 else 0), w, "lime")
     c.rect(59, 39, 2, 2, "mist")
-    c.sprite(31, 33, BIG_AGENT, agent_legend("gold"))
+    c.sprite(33, gy - len(BIG_AGENT), BIG_AGENT, agent_legend("gold"))
     c.rect(27, 46, 3, 4, "brick")  # plant
     c.rect(26, 42, 5, 4, "green")
     c.px(28, 41, "lime")
@@ -1098,7 +1123,8 @@ def factory(c: Canvas, rng: random.Random) -> None:
     for i, (top, front, side) in enumerate(rng.sample(options, 4)):
         shapes[i % 3](37 + i * 11, top, front, side)
 
-    c.sprite(84, 33, AGENT, agent_legend("tan"), flip=True)
+    c.sprite(84, 45 - len(AGENT), AGENT, agent_legend("tan"), flip=True)
+    c.sprite(77, 34, MAGNIFIER, {"o": "gold", "w": "white", "i": "ice", "t": "tan"})
     c.rect(72, 21, 9, 9, "white")  # a tick of approval
     for x, y in ((72, 21), (80, 21), (72, 29), (80, 29)):
         c.px(x, y, "night")
@@ -1195,13 +1221,13 @@ def signal(c: Canvas, rng: random.Random) -> None:
         x += 8
 
     doc = {"w": "white", "h": "haze", "s": "mist"}
-    c.sprite(13, floor - 12, AGENT, agent_legend("rose"))
+    c.sprite(13, floor - len(AGENT), AGENT, agent_legend("rose"))
     c.sprite(26, floor - 8, DOCUMENT, doc)
     c.rect(34, floor - 5, 4, 5, "tan")  # the sender's switch
     c.vline(35, floor - 8, 3, "mist")
     c.px(35, floor - 9, "red")
 
-    c.sprite(74, floor - 12, AGENT, agent_legend("sky"), flip=True)
+    c.sprite(74, floor - len(AGENT), AGENT, agent_legend("sky"), flip=True)
     c.sprite(64, floor - 8, DOCUMENT, doc)
     c.vline(59, floor - 6, 6, "gold")
     c.rect(58, floor - 8, 3, 2, "ice")
