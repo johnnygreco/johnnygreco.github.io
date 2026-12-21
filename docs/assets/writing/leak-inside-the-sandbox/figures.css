@@ -10,8 +10,9 @@
  * wrapper, rem sizes are rescaled for a 16px root, the surfaces, text, rules,
  * and focus ring use this site's colour tokens and its data-theme switch
  * (dark colours on screens only), the card has no shadow, and there are
- * resets for this site's prose styles, a script-free state, and a print
- * state. The viewer's script is pi-traces.js.
+ * resets for this site's prose styles, a script-free state, a print
+ * state, and containment on the viewer and its scrolling transcript, so that
+ * work inside them stays inside them. The viewer's script is pi-traces.js.
  * The post loads this file through `stylesheet` in its front matter.
  */
 
@@ -37,6 +38,7 @@
   --openshell-rule: var(--line);
   margin: 2.25rem 0;
   overflow: hidden;
+  contain: layout style;
   border: 1px solid var(--openshell-rule);
   border-radius: 1rem;
   background: var(--trace-surface);
@@ -144,7 +146,7 @@
 .pi-traces__expand { position: absolute; top: calc(100% + 0.375rem); right: 0; z-index: 5; display: grid; gap: 0.5rem; width: 16.25rem; max-width: calc(100vw - 3.75rem); padding: 0.75rem; border: 1px solid var(--openshell-rule); border-radius: 0.5rem; background: var(--trace-surface); box-shadow: 0 0.375rem 1.25rem #00000020; color: var(--openshell-ink); font-size: 0.75rem; }
 .pi-traces__display-row { display: flex; align-items: center; justify-content: space-between; gap: 0.875rem; }
 .pi-traces__display-row .pi-traces__button { min-width: 5.625rem; }
-.pi-traces__conversation { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-gutter: stable; padding: 0.875rem 1.5rem 1.75rem; border-block: 1px solid var(--openshell-rule); background: var(--trace-canvas); }
+.pi-traces__conversation { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-gutter: stable; contain: layout style paint; padding: 0.875rem 1.5rem 1.75rem; border-block: 1px solid var(--openshell-rule); background: var(--trace-canvas); }
 .pi-traces__prompt { display: flex; align-items: center; gap: 0.8125rem; margin: 1rem 0 1.375rem; color: var(--openshell-muted); font: 0.625rem var(--openshell-mono); text-transform: uppercase; letter-spacing: .08em; }
 .pi-traces__prompt::before, .pi-traces__prompt::after { content: ""; height: 1px; flex: 1; background: var(--openshell-rule); }
 .pi-chat { --role-color: var(--trace-assistant); --role-bg: var(--trace-assistant-bg); max-width: 92%; margin: 0 0 1.375rem; font-size: 0.85rem; line-height: 1.65; }
@@ -219,6 +221,6 @@
 /* On paper the open transcript runs to its full length, without the controls. */
 @media print {
   .pi-traces__content { height: auto; }
-  .pi-traces__conversation { overflow: visible; }
+  .pi-traces__conversation { overflow: visible; contain: none; }
   .pi-traces__collapse, .pi-traces__toolbar, .pi-chat__disclosure-action { display: none; }
 }

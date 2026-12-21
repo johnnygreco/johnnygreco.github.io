@@ -51,7 +51,7 @@ We ran two experiments per model:
 In both cases, the full email address was redacted and replaced with `[EMAIL]` in all outgoing model requests. The difference was what the harness allowed to persist in its session history.
 
 <figure id="pi-admission-architecture">
-  <img src="../assets/writing/leak-inside-the-sandbox/pi-admission-architecture.svg" alt="OpenShell architecture with two custom redaction components shown as dashed colored boxes: Admission redacted (purple) inside Pi, before messages enter memory or are saved to disk, and Network redacted (orange) in request middleware beside the supervisor. The middleware is a separate service called by the supervisor over gRPC before forwarding the request to the model via OpenRouter. The gateway configures the supervisor." width="640" height="686" loading="lazy">
+  <img src="../assets/writing/leak-inside-the-sandbox/pi-admission-architecture.svg" alt="OpenShell architecture with two custom redaction components shown as dashed colored boxes: Admission redacted (purple) inside Pi, before messages enter memory or are saved to disk, and Network redacted (orange) in request middleware beside the supervisor. The middleware is a separate service called by the supervisor over gRPC before forwarding the request to the model via OpenRouter. The gateway configures the supervisor." width="640" height="686" loading="lazy" decoding="async">
   <figcaption>
     <span class="figure__label">Figure 1</span>
     <p>The <a href="https://docs.nvidia.com/openshell/about/architecture">OpenShell architecture</a> with the redaction components we added for these experiments shown as dashed colored boxes.</p>
@@ -101,7 +101,7 @@ How did the agents bypass the redaction filter?
 
 <figure class="wide" id="pi-redaction-bypass">
   <div class="figure__scroll" tabindex="0" role="region" aria-label="Redaction bypass diagram, scroll horizontally on narrow screens">
-    <img src="../assets/writing/leak-inside-the-sandbox/pi-redaction-bypass.svg" alt="Two tool reads of the same original email in session history. Printing the email directly produces a tool result that the network filter redacts before it reaches the model. Printing character codes instead passes the filter, and the model decodes them to recover the email. A dashed harness boundary encloses session history and tool results." width="1320" height="520" loading="lazy">
+    <img src="../assets/writing/leak-inside-the-sandbox/pi-redaction-bypass.svg" alt="Two tool reads of the same original email in session history. Printing the email directly produces a tool result that the network filter redacts before it reaches the model. Printing character codes instead passes the filter, and the model decodes them to recover the email. A dashed harness boundary encloses session history and tool results." width="1320" height="520" loading="lazy" decoding="async">
   </div>
   <figcaption>
     <span class="figure__label">Figure 2</span>

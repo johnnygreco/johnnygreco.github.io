@@ -348,15 +348,25 @@
         var button = document.querySelector(".theme-toggle");
         var system = matchMedia("(prefers-color-scheme: dark)");
         var still = matchMedia("(prefers-reduced-motion: reduce)");
+        var themeMeta = document.querySelectorAll('meta[name="theme-color"]');
+        // Read the light and dark browser-chrome colours once from the meta
+        // tags instead of calling getComputedStyle(), which forces a flush.
+        var colours = {
+          light: themeMeta[0] ? themeMeta[0].content : "#fcfcfd",
+          dark: themeMeta[1] ? themeMeta[1].content : "#0c0c0e",
+        };
+        var switchId = 0;
+        var activeTheme = root.dataset.theme;
         // Label the button, and give the browser's own chrome the page colour,
         // which the two theme-color tags can only match to the system setting.
         function sync() {
+          var dark = root.dataset.theme === "dark";
           button.setAttribute(
             "aria-label",
-            root.dataset.theme === "dark" ? "Switch to light theme" : "Switch to dark theme"
+            dark ? "Switch to light theme" : "Switch to dark theme"
           );
-          var colour = getComputedStyle(root).getPropertyValue("--bg").trim();
-          document.querySelectorAll('meta[name="theme-color"]').forEach(function (tag) {
+          var colour = dark ? colours.dark : colours.light;
+          themeMeta.forEach(function (tag) {
             tag.content = colour;
           });
         }
@@ -364,22 +374,36 @@
           root.dataset.theme = theme;
           sync();
         }
+        function apply(theme, animate) {
+          var id = ++switchId;
+          activeTheme = theme;
+          root.dataset.themeSwitching = "";
+          var clear = function () {
+            if (switchId === id) delete root.dataset.themeSwitching;
+          };
+          // The two themes cross-fade where the browser can do that.
+          if (animate && document.startViewTransition && !still.matches) {
+            var fade = document.startViewTransition(function () { show(theme); });
+            // A second click before the fade starts skips it, which rejects
+            // `ready`. That is expected, so it should not reach the console.
+            fade.ready.catch(function () {});
+            fade.finished.then(clear, clear);
+          } else {
+            show(theme);
+            requestAnimationFrame(function () { requestAnimationFrame(clear); });
+          }
+        }
         sync();
         button.addEventListener("click", function () {
-          var next = root.dataset.theme === "dark" ? "light" : "dark";
+          var next = activeTheme === "dark" ? "light" : "dark";
           try { localStorage.setItem("theme", next); } catch (error) {}
-          // The two themes cross-fade where the browser can do that.
-          if (document.startViewTransition && !still.matches) {
-            document.startViewTransition(function () { show(next); });
-          } else {
-            show(next);
-          }
+          apply(next, true);
         });
         system.addEventListener("change", function (event) {
           var stored;
           try { stored = localStorage.getItem("theme"); } catch (error) {}
           if (stored !== "light" && stored !== "dark") {
-            show(event.matches ? "dark" : "light");
+            apply(event.matches ? "dark" : "light", false);
           }
         });
       })();

@@ -9,8 +9,12 @@
  * site: the figures' rules are scoped to .prose, they use this site's colour
  * tokens and its data-theme switch, and the delivery-times chart is a static
  * drawing. The trial explorer's rules are signal-reel.css with its tokens
- * pointed at this site's, rem sizes rescaled for a 16px root, and a button
- * reset in place of the source theme's. Its script is signal-reel.js.
+ * pointed at this site's, rem sizes rescaled for a 16px root, a button reset
+ * in place of the source theme's, CSS containment on its live subtrees,
+ * compositor-friendly transforms for the lock lens and the process strip
+ * (whose axis is drawn by the track so that it stays still), direct state
+ * attributes in place of :has() inside the replay, and visibility-gated
+ * caret blinking. Its script is signal-reel.js.
  * The post loads this file through `stylesheet` in its front matter.
  */
 
@@ -547,6 +551,7 @@
   --openshell-rule: color-mix(in srgb, var(--ink) 16%, transparent);
   --openshell-rule-strong: color-mix(in srgb, var(--ink) 46%, transparent);
   container-type: inline-size;
+  contain: layout style;
   margin-block: 2rem 0;
   font: 1rem/1.45 var(--openshell-sans);
   color: var(--openshell-ink);
@@ -723,6 +728,7 @@
   display: grid;
   grid-template-columns: 17% 1fr 17% 14% 17%;
   gap: 0;
+  contain: layout style;
   padding: clamp(10px, 2cqi, 16px);
   background: var(--openshell-paper);
   border: 1px solid var(--openshell-rule);
@@ -895,6 +901,7 @@
 .signal-reel__track {
   position: relative;
   overflow: clip;
+  contain: layout style paint;
   height: 100%;
   min-height: 68px;
 }
@@ -1060,11 +1067,10 @@
 }
 
 .signal-reel__track:is([data-resource="threads"], [data-resource="terminals"]) .signal-reel__bars i {
-  --occupied: clamp(0%, (var(--count) - var(--index)) * 100%, 100%);
   height: clamp(9px, 2.15cqi, 17px);
   border-radius: 4px;
-  background: color-mix(in srgb, var(--sender) var(--occupied), var(--openshell-paper-deep));
-  color: color-mix(in srgb, var(--openshell-paper-raised) var(--occupied), var(--openshell-muted));
+  background: color-mix(in srgb, var(--sender) var(--occupied, 0%), var(--openshell-paper-deep));
+  color: color-mix(in srgb, var(--openshell-paper-raised) var(--occupied, 0%), var(--openshell-muted));
 }
 
 .signal-reel__track[data-resource="threads"] .signal-reel__bars i {
@@ -1118,7 +1124,7 @@
   display: none;
 }
 /* Use the same blue tick in the key and on the map. */
-.signal-reel__channel:has([data-resource="locks"]:not([data-reply])) .signal-reel__resource::before {
+.signal-reel__resource[data-lock-key]::before {
   content: "";
   display: inline-block;
   width: 1.4em;
@@ -1160,13 +1166,14 @@
 }
 .signal-reel__lens {
   position: absolute;
-  left: var(--x);
-  top: var(--y);
+  left: 0;
+  top: 0;
   translate: -50% -50%;
   width: var(--lens);
   height: var(--lens);
   overflow: visible;
   pointer-events: none;
+  will-change: transform;
 }
 .signal-reel__fragment {
   display: flex;
@@ -1228,7 +1235,6 @@
   inset-inline: 7%;
 }
 .signal-reel__track[data-resource="handles"] .signal-reel__bars i {
-  --occupied: clamp(0%, (var(--count) - var(--index)) * 100%, 100%);
   width: clamp(10px, 2.25cqi, 18px);
   aspect-ratio: 0.78;
   clip-path: polygon(0 0, 62% 0, 100% 32%, 100% 100%, 0 100%);
@@ -1236,19 +1242,30 @@
   background:
     linear-gradient(var(--openshell-paper), var(--openshell-paper)) 50% 54% / 62% 1px no-repeat,
     linear-gradient(var(--openshell-paper), var(--openshell-paper)) 50% 74% / 62% 1px no-repeat;
-  background-color: color-mix(in srgb, var(--sender) var(--occupied), var(--openshell-paper-deep));
+  background-color: color-mix(in srgb, var(--sender) var(--occupied, 0%), var(--openshell-paper-deep));
 }
 .signal-reel__track[data-resource="handles"] .signal-reel__bars i:nth-child(n+13) { display: none; }
 
 /* Each column represents a separate observation window. */
+.signal-reel__track[data-resource="processes"]::before {
+  content: "";
+  position: absolute;
+  inset: auto 10% 32% 6%;
+  height: 1px;
+  background: var(--openshell-rule-strong);
+  pointer-events: none;
+}
+/* The bars stop one pixel short of the track's ::before, which is their axis.
+   The axis is drawn there, and not as their border, so that it stays put
+   while the script slides the bars along; ::before, so that the bars are
+   painted over it as they were over the border. */
 .signal-reel__track[data-resource="processes"] .signal-reel__bars {
   display: flex;
-  inset: 4% 10% 32% 6%;
-  border-bottom: 1px solid var(--openshell-rule-strong);
+  inset: 4% 10% calc(32% + 1px) 6%;
+  will-change: transform;
 }
 .signal-reel__track[data-resource="processes"] .signal-reel__bars i {
   flex: 1;
-  translate: var(--shift) 0;
   transform-origin: bottom;
   transform: scaleY(var(--level));
   border-inline-end: 1px solid var(--openshell-paper);
@@ -1269,6 +1286,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  contain: layout style;
 }
 
 .signal-reel__readout {
@@ -1290,6 +1308,7 @@
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  contain: layout style;
   padding: 12px clamp(10px, 2cqi, 16px);
   background: var(--openshell-paper);
   border: 1px solid var(--openshell-rule);
@@ -1304,7 +1323,7 @@
 }
 
 .signal-reel__inspection > div { grid-area: 1 / 1; }
-.signal-reel__animation[data-waiting] .signal-reel__inspection:not(:has([data-listening])),
+.signal-reel__animation[data-waiting] .signal-reel__inspection:not([data-listening]),
 .signal-reel__animation:not([data-phase="extract"]) .signal-reel__extract,
 .signal-reel__animation:not([data-phase="check"], [data-phase="push"]) .signal-reel__check,
 .signal-reel__animation:not([data-phase="ack"], [data-phase="complete"]) .signal-reel__ack,
@@ -1496,7 +1515,7 @@
 
 .signal-reel__print {
   grid-area: 2 / 1;
-  contain: size;
+  contain: layout style size;
   white-space: break-spaces;
   overflow-wrap: anywhere;
   font: 600 clamp(20px, 4.3cqi, 32px)/1.2 var(--openshell-mono);
@@ -1582,7 +1601,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .signal-reel__cursor { animation: signal-reel-blink 1.1s linear infinite; }
+  .signal-reel[data-visible] .signal-reel__cursor { animation: signal-reel-blink 1.1s linear infinite; }
 }
 
 @keyframes signal-reel-blink {
@@ -1593,7 +1612,7 @@
 /* Preserve line height and blink timing while waiting for the next glyph. */
 .signal-reel__print:not([data-caret]) .signal-reel__cursor { visibility: hidden; }
 
-.signal-reel__print:has(mark) .signal-reel__cursor,
+.signal-reel__print[data-selected] .signal-reel__cursor,
 .signal-reel__animation:not([data-phase="opening"], [data-phase="decode"], [data-phase="extract"]) .signal-reel__cursor {
   visibility: hidden;
   animation: none;
