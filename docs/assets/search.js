@@ -38,9 +38,24 @@
       .replace(/[‘’]/g, "'")
       .replace(/[“”]/g, '"')
       .replace(/[–—]/g, "-");
-  const isWord = (character) => /[\p{L}\p{N}]/u.test(character);
-  const isLower = (character) => character !== character.toUpperCase();
-  const isUpper = (character) => character !== character.toLowerCase() && character === character.toUpperCase();
+  const wordPattern = /[\p{L}\p{N}]/u;
+  const isWord = (text, index) => {
+    const code = text.charCodeAt(index);
+    if (code < 128) return (code >= 48 && code <= 57) || (code >= 65 && code <= 90) || (code >= 97 && code <= 122);
+    return wordPattern.test(text[index]);
+  };
+  const isLower = (text, index) => {
+    const code = text.charCodeAt(index);
+    if (code < 128) return code >= 97 && code <= 122;
+    const ch = text[index];
+    return ch !== ch.toUpperCase();
+  };
+  const isUpper = (text, index) => {
+    const code = text.charCodeAt(index);
+    if (code < 128) return code >= 65 && code <= 90;
+    const ch = text[index];
+    return ch !== ch.toLowerCase() && ch === ch.toUpperCase();
+  };
 
   // A piece of an entry, as written and folded. Matches are looked for in the
   // folded text and judged against the original.
@@ -49,15 +64,21 @@
     return { text, folded: folded.length === text.length ? folded : text.toLowerCase() };
   };
 
-  // Where each word of the piece that begins with the term begins. A word
-  // begins after anything that is not a letter or a digit, and at a capital
-  // inside a name: "shell" finds OpenShell, and "rust" does not find "trust".
+  // True when `at` begins a word in `text`: after anything that is not a letter
+  // or a digit, or at a capital inside a name ("shell" finds OpenShell; "rust"
+  // does not find "trust").
+  function isStart(text, at) {
+    if (at === 0) return true;
+    return !isWord(text, at - 1) || (isLower(text, at - 1) && at < text.length && isUpper(text, at));
+  }
+
+  // Where each word of the piece that begins with the term begins.
   function starts(piece, term) {
     const found = [];
+    const { text, folded } = piece;
     let at = -1;
-    while ((at = piece.folded.indexOf(term, at + 1)) !== -1) {
-      const before = piece.text[at - 1];
-      if (at === 0 || !isWord(before) || (isLower(before) && isUpper(piece.text[at] || ""))) found.push(at);
+    while ((at = folded.indexOf(term, at + 1)) !== -1) {
+      if (isStart(text, at)) found.push(at);
     }
     return found;
   }
@@ -104,13 +125,14 @@
   }
 
   let index = null;
+  let resolved = null;
   function load() {
     index ||= fetch(new URL("search.json", site))
       .then((response) => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.json();
       })
-      .then(prepare)
+      .then((data) => (resolved = prepare(data)))
       .catch((error) => {
         index = null; // so that opening the box again tries again
         throw error;
@@ -119,14 +141,25 @@
   }
 
   // How well a term matches a piece: 0 not at all, 2 the start of a word,
-  // 3 a whole word.
-  function strength(piece, term, found = starts(piece, term)) {
+  // 3 a whole word. Stops early once the best strength (and count cap, if any)
+  // is reached so common prefixes do not scan the rest of a long section.
+  function matchPiece(piece, term, countCap = 0) {
+    const { text, folded } = piece;
+    const len = term.length;
+    const end = folded.length;
     let best = 0;
-    for (const at of found) {
-      const after = piece.folded[at + term.length];
-      best = Math.max(best, after === undefined || !isWord(after) ? 3 : 2);
+    let count = 0;
+    let first = -1;
+    let at = -1;
+    while ((at = folded.indexOf(term, at + 1)) !== -1) {
+      if (!isStart(text, at)) continue;
+      if (first === -1) first = at;
+      count++;
+      const after = at + len;
+      if (best < 3) best = after >= end || !isWord(folded, after) ? 3 : 2;
+      if (best === 3 && count >= countCap) break;
     }
-    return best;
+    return { best, count, first };
   }
 
   // Every term has to be somewhere in the entry. The title counts for most,
@@ -134,50 +167,49 @@
   // mentions it once.
   function score(entry, terms, phrase) {
     let total = 0;
+    let first = -1;
     for (const term of terms) {
-      const inText = starts(entry.text, term);
-      const title = strength(entry.title, term);
-      const text = strength(entry.text, term, inText);
-      const where = strength(entry.where, term);
-      if (!title && !text && !where) return 0;
-      total += title * 8 + text * 2 + Math.min(inText.length, 5) + where;
+      const title = matchPiece(entry.title, term).best;
+      const inText = matchPiece(entry.text, term, 5);
+      const where = matchPiece(entry.where, term).best;
+      if (!title && !inText.best && !where) return null;
+      if (inText.first !== -1 && (first === -1 || inText.first < first)) first = inText.first;
+      total += title * 8 + inText.best * 2 + Math.min(inText.count, 5) + where;
     }
     if (entry.title.folded === phrase) total += 24;
     else if (terms.length > 1 && entry.title.folded.includes(phrase)) total += 12;
     if (terms.length > 1 && entry.text.folded.includes(phrase)) total += 4;
     if (entry.top) total += 3;
-    return total;
+    return { value: total, first };
   }
 
   function search(entries, query) {
     const phrase = fold(query).trim().replace(/\s+/g, " ");
     const terms = [...new Set(phrase.split(" ").filter(Boolean))];
     if (!terms.length) return { terms, results: [], total: 0 };
-    const ranked = entries
-      .map((entry, order) => ({ entry, order, value: score(entry, terms, phrase) }))
-      .filter((match) => match.value > 0)
-      .sort((a, b) => b.value - a.value || a.order - b.order);
+    const ranked = [];
+    for (let order = 0; order < entries.length; order++) {
+      const entry = entries[order];
+      const hit = score(entry, terms, phrase);
+      if (hit) ranked.push({ entry, order, value: hit.value, first: hit.first });
+    }
+    ranked.sort((a, b) => b.value - a.value || a.order - b.order);
     const perPage = new Map();
     const results = [];
-    for (const { entry } of ranked) {
-      const count = perPage.get(entry.page) || 0;
+    for (const match of ranked) {
+      const count = perPage.get(match.entry.page) || 0;
       if (count >= PER_PAGE) continue;
-      perPage.set(entry.page, count + 1);
-      results.push(entry);
+      perPage.set(match.entry.page, count + 1);
+      results.push(match);
       if (results.length === LIMIT) break;
     }
     return { terms, results, total: ranked.length };
   }
 
   // The stretch of an entry's text around the first place a term appears.
-  function snippet(entry, terms) {
+  function snippet(entry, first) {
     const { text } = entry.text;
     if (text.length <= SNIPPET) return text;
-    let first = -1;
-    for (const term of terms) {
-      const [at] = starts(entry.text, term);
-      if (at !== undefined && (first === -1 || at < first)) first = at;
-    }
     let start = Math.max(0, first - 50);
     if (start > 0) {
       const space = text.indexOf(" ", start);
@@ -223,18 +255,20 @@
   function show(entries) {
     const query = input.value;
     const { terms, results, total } = search(entries, query);
-    list.replaceChildren();
     if (!terms.length) {
+      if (list.childElementCount) list.replaceChildren();
       status.textContent = "";
       return;
     }
     if (!results.length) {
+      if (list.childElementCount) list.replaceChildren();
       status.textContent = `No results for “${query.trim()}”.`;
       return;
     }
     status.textContent =
       total === 1 ? "1 result" : total > results.length ? `${results.length} of ${total} results` : `${total} results`;
-    results.forEach((entry, position) => {
+    const fragment = document.createDocumentFragment();
+    results.forEach(({ entry, first }, position) => {
       const link = document.createElement("a");
       link.className = "search__result";
       link.href = entry.url;
@@ -242,24 +276,29 @@
       if (position === 0) link.dataset.active = "";
       link.append(part("search__where", entry.where.text || "Page"));
       link.append(part("search__title", marked(entry.title.text, terms)));
-      const text = snippet(entry, terms);
+      const text = snippet(entry, first);
       if (text) link.append(part("search__text", marked(text, terms)));
       const item = document.createElement("li");
       item.append(link);
-      list.append(item);
+      fragment.append(item);
     });
-    list.scrollTop = 0;
+    list.replaceChildren(fragment);
+    if (list.scrollTop !== 0) list.scrollTop = 0;
   }
 
   let latest = 0;
   function update() {
     const turn = ++latest;
     if (!input.value.trim()) {
-      list.replaceChildren();
+      if (list.childElementCount) list.replaceChildren();
       status.textContent = "";
       if (!index) return;
-    } else if (!index) {
+    } else if (!resolved) {
       status.textContent = "Searching…";
+    }
+    if (resolved) {
+      show(resolved);
+      return;
     }
     load().then(
       (entries) => {
