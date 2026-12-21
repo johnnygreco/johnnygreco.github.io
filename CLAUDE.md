@@ -25,6 +25,8 @@ docs/                       Markdown pages and static public files
   assets/me.png             Johnny's photo: the share image only
   assets/me-320.jpg         The copy the homepage shows
   assets/me-160.jpg         The smaller copy in a post's byline
+  favicon.svg, favicon.ico  The browser-tab icon: the saucer drawn 16 squares wide, generated
+  apple-touch-icon.png      That icon on a dark tile, for phone home screens, generated
 data/activity.yml           Links to writing hosted elsewhere, project announcements
 data/projects.yml           Project archive data
 includes/cards.html         Jinja macros for cards, shared by the pages above
@@ -192,13 +194,13 @@ The cast is two characters, both sprites in `tools/covers.py`:
 - **The mascot** is a Boston terrier in a space helmet (`ASTRO_TERRIER`, and
   `SMALL_TERRIER` for dark skies). It stands for Johnny rather than for an
   agent, and appears in the `nightsky` and `galaxy` scenes, and in `adrift`,
-  the picture on the 404 page (`assets/covers/not-found.png`). Its head is
-  the browser-tab icon.
+  the picture on the 404 page (`assets/covers/not-found.png`).
 
 The crab in the `telescope` scene is not a third member of the cast. It is a
 prop for one cover, ArtPop Rust, whose own logo has a crab. Nor is the flying
-saucer or the green alien flying it (`UFO`): they are the mark in the header
-and appear in no scene.
+saucer or the green alien flying it (`UFO`, and `UFO_ICON` for the icons):
+they are the mark in the header and the browser-tab icon, and appear in no
+scene.
 
 ## Templates and layout
 
@@ -271,11 +273,21 @@ the script instead of editing the SVG. The header shows it at a whole multiple
 of its 22 by 12 grid (66 by 36 pixels, and 44 by 24 on the narrowest phones)
 so that every square of it stays sharp.
 
-The mascot's head is still the browser-tab icon. The same run writes
-`docs/favicon.svg` from the `ASTRO_TERRIER` sprite, and
-`docs/apple-touch-icon.png`, the head on a dark tile for phone home screens.
-Johnny asked for the mascot to leave "the top left" and did not mention the
-icons, so they were left alone; ask him before changing them.
+The browser-tab icon is the same saucer. Johnny asked for that in December
+2026: "make sure the icon that appears on the tab of my website is our ufo +
+alien icon". Until then it was the mascot's head. A tab shows an icon 16
+pixels wide, where the 22-wide saucer blurs and the alien's eyes run
+together, so the icon has a sprite of its own, `UFO_ICON`: the same dome and
+alien, square for square, on a narrower hull. Change the two sprites
+together. The same run of `tools/covers.py` writes three files from it:
+`docs/favicon.svg`; `docs/favicon.ico`, the icon at 16, 32, and 48 pixels,
+for browsers that do not take an SVG icon and for anything that asks for
+`/favicon.ico` without reading the page; and `docs/apple-touch-icon.png`,
+the icon on a dark tile for phone home screens. He asked about the tab only;
+changing the home-screen icon to match was an agent's choice, which he was
+told about. `overrides/main.html` links all three with `?v=2`, because a
+browser keeps a tab icon for days under an unchanged address: raise that
+number in all three links when the icon changes.
 
 Do not carry the pixel treatment further into the interface (no pixel fonts,
 borders, or animations): the contrast between crisp typography and pixel art

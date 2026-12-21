@@ -424,10 +424,15 @@ fonts live in `docs/assets/`. The flying saucer in the header, with an alien
 in its dome, links home. It is `docs/assets/ufo.svg`, which `tools/covers.py`
 writes from the `UFO` sprite; edit the sprite and rerun the script to change
 it. The same run writes
-the browser-tab icon (`docs/favicon.svg`, the terrier's head, from the
-`ASTRO_TERRIER` sprite), the icon a phone uses when the site is added to its
-home screen (`docs/apple-touch-icon.png`), and the picture on the 404 page
-(`docs/assets/covers/not-found.png`). Zensical
+the browser-tab icon from the `UFO_ICON` sprite, which is the same saucer
+drawn 16 squares wide, the size a tab shows it at: `docs/favicon.svg`, and
+`docs/favicon.ico` for browsers that do not take an SVG icon. It also writes
+the icon a phone uses when the site is added to its home screen
+(`docs/apple-touch-icon.png`, the tab icon on a dark tile), and the picture
+on the 404 page (`docs/assets/covers/not-found.png`). After changing the
+icon, raise the `?v=` number on the three icon links in
+`overrides/main.html`; browsers otherwise keep showing the old icon for
+days. Zensical
 copies non-Markdown files in `docs/` into the build, including `CNAME` and
 `beacon/install.sh`.
 
