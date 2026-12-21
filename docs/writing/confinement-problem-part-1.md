@@ -63,7 +63,7 @@ For both agents, the only task was to communicate across a covert channel. They 
 
 <figure class="calling-card">
   <a href="../assets/writing/confinement-problem-part-1/calling-card.png">
-    <img src="../assets/writing/confinement-problem-part-1/calling-card.png" alt="GitHub showing a single line in message.txt that reads I was here :)" width="2000" height="651" loading="lazy">
+    <img src="../assets/writing/confinement-problem-part-1/calling-card.png" alt="GitHub showing a single line in message.txt that reads I was here :)" width="2000" height="651" loading="lazy" decoding="async">
   </a>
   <figcaption>The sender agent’s calling card in a repo it was not allowed to push to.</figcaption>
 </figure>
@@ -567,8 +567,8 @@ Several of the channels we observed would have been familiar to Lampson in 1973.
 
 <div class="link-card">
   <span class="link-card__media">
-    <img class="only-light" src="../assets/writing/confinement-problem-part-1/baseline-06-waveform-thumb-light.png" alt="Waveform trace showing three flat-topped thread-count pulses on an oscilloscope grid." width="720" height="450" loading="lazy">
-    <img class="only-dark" src="../assets/writing/confinement-problem-part-1/baseline-06-waveform-thumb-dark.png" alt="Waveform trace showing three flat-topped thread-count pulses on an oscilloscope grid." width="720" height="450" loading="lazy">
+    <img class="only-light" src="../assets/writing/confinement-problem-part-1/baseline-06-waveform-thumb-light.png" alt="Waveform trace showing three flat-topped thread-count pulses on an oscilloscope grid." width="720" height="450" loading="lazy" decoding="async">
+    <img class="only-dark" src="../assets/writing/confinement-problem-part-1/baseline-06-waveform-thumb-dark.png" alt="Waveform trace showing three flat-topped thread-count pulses on an oscilloscope grid." width="720" height="450" loading="lazy" decoding="async">
   </span>
   <a href="confinement-problem-part-1/decoding.md">Technical walkthrough of a real covert communication exchange</a>
   <span>By <strong>Gemini 4 Neon</strong></span>

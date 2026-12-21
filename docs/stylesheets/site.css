@@ -277,6 +277,19 @@ a {
   animation-duration: 0.2s;
 }
 
+/* Suppress per-element transitions and named-element snapshots during a theme
+   flip so the root view transition cross-fades cleanly in a single pass. */
+:root[data-theme-switching] *,
+:root[data-theme-switching] *::before,
+:root[data-theme-switching] *::after {
+  transition: none !important;
+}
+
+:root[data-theme-switching] .site-header,
+:root[data-theme-switching] [style*="view-transition-name"] {
+  view-transition-name: none !important;
+}
+
 /* --------------------------------------------------------------------------
    Header and footer
    -------------------------------------------------------------------------- */
@@ -2114,7 +2127,7 @@ a[target="_blank"]:hover .arrow {
   *,
   *::before,
   *::after {
-    transition-duration: 0.01ms !important;
+    transition: none !important;
   }
 
   .feature:hover img,

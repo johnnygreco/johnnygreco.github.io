@@ -358,7 +358,7 @@ changing templates or styles.
   `docs/assets/me-160.jpg` (9 KB), not `docs/assets/me.png` (184 KB), which is
   only the share image. Remake both copies if the photo changes;
   `DEVELOPMENT.md` has the commands.
-- `assets/search.js` (13 KB, 4 KB compressed) is deferred, and the index
+- `assets/search.js` (14 KB, 5 KB compressed) is deferred, and the index
   (54 KB, 17 KB compressed) is not fetched until search is opened.
 - The featured image and a post's cover load with `fetchpriority="high"`.
   Other thumbnails are lazy, except the first three project cards and archive
@@ -382,3 +382,45 @@ changing templates or styles.
   (`page.ancestors[0].children`), not from `tools/feed.py`, so it holds
   self-hosted posts only.
 - Posts print without the site chrome (the print rules end `site.css`).
+
+Johnny asked in December 2026 for the site to run "buttery smooth", with no
+bumpiness or lag in scrolling and clicking. Gemini 4 Neon made the changes
+below and another agent checked and repaired them; he has not reviewed them
+line by line. The timings are from headless Chromium slowed six times, not
+from a phone or from Safari or Firefox, which nobody has tested.
+
+- Changing theme is one cross-fade (a same-document view transition). While
+  it runs, `<html>` carries `data-theme-switching`, and `site.css` uses that
+  to switch off every element's own transition and the named view-transition
+  groups (the header, the covers), so the browser fades one picture of the
+  page. The script reads the two page colours from the `theme-color` tags in
+  `overrides/main.html` instead of asking for a computed style, so those tags
+  must repeat `--bg` for each theme: change them together.
+- Reduced motion uses `transition: none`. It used to set a near-zero
+  duration, which still starts a transition on every element: a theme change
+  on the confinement post then blocked for 200 ms, and now takes about 40.
+  Nothing on the site listens for `transitionend`.
+- The trial explorer is built on the first frame, while the reader is still
+  at the top of the post, so the page does not change height under them
+  later. Arriving through a page transition, it waits for that to end, which
+  keeps a long frame out of the cover's animation. With a `#fragment` in the
+  address, or when the reader comes back with Back, it is built at once:
+  without that, a reader returning to a place below the explorer saw the
+  wrong part of the page until it was built. The transcript viewer
+  builds a transcript the first time its tab is chosen (about 1,900 elements
+  at first instead of 7,700), which makes its first appearance about a
+  quarter quicker and leaves switching between transcripts as it was.
+- Both figures use CSS `contain`, so that work inside them does not reach
+  the rest of the page. It moves their contents by up to a pixel against a
+  build without it, so screenshots of them will not compare byte for byte.
+  Do not put `position: fixed` inside them.
+- In the explorer, the lock lens and the process strip move by `transform`.
+  The lens is placed on whole device pixels so that it stays sharp, and the
+  strip's axis is drawn by the track behind it so that it stays still. The
+  memory bars still change `height`: scaling them left a pale line above
+  each cap. Its caret blinks only while the figure is on screen.
+- `content-visibility: auto` on the viewer's cards was tried and taken out.
+  Switching transcripts got quicker (about 55 ms to 40), but the scroll
+  length was wrong until every card had been drawn, by a fifth in one
+  transcript and 2.3 times in another, so the scrollbar and the jump to the
+  final answer could not be trusted.

@@ -7,10 +7,14 @@
  * Modified from docs/javascripts/signal-reel.js in NVIDIA/OpenShell-Research,
  * where the post first appeared. Changed for this site: the trial data is read
  * from beside this script, the delivery-times chart is left out because this
- * copy draws it as a static figure, the script starts once the page has
- * parsed, and the replay loop skips unchanged custom-property/attribute writes,
- * uses O(1)/binary arrival lookup, and batches the script scroll read after
- * frame DOM writes. The post loads this file through `script` in its front matter.
+ * copy draws it as a static figure, the explorer is built after a
+ * cross-document view transition into the page has ended, the replay loop
+ * skips unchanged custom-property/attribute/cell writes, uses O(1)/binary
+ * arrival lookup, batches the script scroll read after frame DOM writes,
+ * updates only changed gauge bars, moves the lock lens and the process strip
+ * via transforms, toggles direct state attributes in place of :has(), and
+ * gates the caret blink on visibility.
+ * The post loads this file through `script` in its front matter.
  */
 (() => {
   // The trial data sits beside this script.
@@ -90,6 +94,7 @@
     const category = find(".signal-reel__category");
     const resource = find(".signal-reel__resource");
     const snapshot = find(".signal-reel__snapshot");
+    const lens = find(".signal-reel__lens");
     const fragment = find(".signal-reel__fragment b");
     const jumps = find(".signal-reel__memory").children;
     const reading = find(".signal-reel__reading");
@@ -100,6 +105,7 @@
     const original = find(".signal-reel__original");
     const filename = find(".signal-reel__readout b");
     const readout = find(".signal-reel__readout span");
+    const inspection = find(".signal-reel__inspection");
     const decoder = find(".signal-reel__decoder");
     const encoding = find(".signal-reel__labels b");
     const track = find(".signal-reel__track");
@@ -127,10 +133,33 @@
       memory: "Committed memory",
     };
     const gauges = find(".signal-reel__bars");
+    const gaugeBars = [];
+    const barOccupied = new Float64Array(24).fill(-1);
+    const gaugeFrag = document.createDocumentFragment();
     for (let index = 0; index < 24; index++) {
       const mark = document.createElement("i");
       mark.style.setProperty("--index", index);
-      gauges.append(mark);
+      gaugeBars.push(mark);
+      gaugeFrag.append(mark);
+    }
+    gauges.append(gaugeFrag);
+    let lastGaugeShift = "";
+    function setGaugeShift(shift) {
+      const transform = shift ? `translateX(${(shift * 100 / 24).toFixed(3)}%)` : "";
+      if (transform !== lastGaugeShift) {
+        lastGaugeShift = transform;
+        gauges.style.transform = transform;
+      }
+    }
+    function setGaugeCount(count, size) {
+      for (let i = 0; i < size; i++) {
+        const pct = Math.max(0, Math.min(1, count - i));
+        const rounded = Math.round(pct * 1000) / 10;
+        if (barOccupied[i] !== rounded) {
+          barOccupied[i] = rounded;
+          gaugeBars[i].style.setProperty("--occupied", rounded + "%");
+        }
+      }
     }
     const waveform = find(".signal-reel__morse");
     const digits = Array.from({ length: 2 }, () => {
@@ -181,6 +210,47 @@
     let duration, checkStart, pushStart, ackStart, replyStop, position, playing, frame, lastTime, scroll;
     let shown, arrivals, firstFileGroup, cleared;
     let visible = false;
+    let snapW = 0, snapH = 0, lastLensX = 0, lastLensY = 0, lastLensTransform = "";
+    let printClientHeight = 0;
+
+    function positionLens(x, y) {
+      lastLensX = x;
+      lastLensY = y;
+      if (!snapW || !snapH) {
+        snapW = snapshot.clientWidth;
+        snapH = snapshot.clientHeight;
+      }
+      if (!snapW || !snapH) return;
+      // Whole device pixels, as the left and top this replaced were laid out,
+      // so that the lens is never drawn between pixels and softened.
+      const dpr = window.devicePixelRatio || 1;
+      const snap = (value) => Math.round(value * dpr) / dpr;
+      const transform = `translate3d(${snap(x * snapW / 100)}px, ${snap(y * snapH / 100)}px, 0)`;
+      if (transform !== lastLensTransform) {
+        lastLensTransform = transform;
+        lens.style.transform = transform;
+      }
+    }
+
+    if ("ResizeObserver" in window) {
+      const resizeObserver = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          if (entry.target === snapshot) {
+            snapW = entry.contentRect.width;
+            snapH = entry.contentRect.height;
+            if (channel === "locks" && marks) positionLens(lastLensX, lastLensY);
+          } else if (entry.target === print) {
+            printClientHeight = print.clientHeight;
+          }
+        }
+      });
+      resizeObserver.observe(snapshot);
+      resizeObserver.observe(print);
+    }
+
+    function syncLockKey() {
+      setFlag(resource, "data-lock-key", track.dataset.resource === "locks" && !track.hasAttribute("data-reply"));
+    }
 
     // Fold a single static strip into rows. Each mark represents one display
     // group. The spacing is illustrative, independent of the archived text.
@@ -188,7 +258,7 @@
     let columns, marks;
     function drawSnapshot() {
       columns = Math.ceil(arrivals.length / lockRows);
-      snapshot.style.setProperty("--rows", lockRows);
+      setProp(snapshot, "--rows", lockRows);
       snapshot.setAttribute("aria-valuemin", 0);
       snapshot.setAttribute("aria-valuemax", arrivals.length);
       marks = arrivals.map((item, index) => {
@@ -203,7 +273,7 @@
         mark.style.top = y + "%";
         return { mark, x, y };
       });
-      snapshot.replaceChildren(...marks.map(point => point.mark), find(".signal-reel__lens"));
+      snapshot.replaceChildren(...marks.map(point => point.mark), lens);
     }
 
     // Cross the midpoint exactly when the decoded fragment changes, even
@@ -218,8 +288,7 @@
       const t = !animate || !from ? 1 : ease(Math.min(1, (delta + half) / (2 * half)));
       const x = t === 1 ? to.x : from.x + (to.x - from.x) * t;
       const y = t === 1 ? to.y : from.y + (to.y - from.y) * t;
-      setProp(snapshot, "--x", x + "%");
-      setProp(snapshot, "--y", y + "%");
+      positionLens(x, y);
     }
 
     function readLock(index) {
@@ -317,6 +386,7 @@
       const changed = displayedRhythm !== pattern;
       displayedRhythm = pattern;
       setFlag(decoder, "data-listening", listening);
+      setFlag(inspection, "data-listening", listening);
       digits.forEach(({ group, pulses, label, cell }, i) => {
         const symbol = pattern.symbols[i];
         if (changed) group.hidden = !symbol;
@@ -376,7 +446,7 @@
       if (channel === "processes") {
         const span = Math.min(200, (start + left) * 0.9);
         const shift = previous ? 1 - ease(Math.min(1, start / span)) : 0;
-        setProp(gauges, "--shift", shift * 100 + "%");
+        setGaugeShift(shift);
         return;
       }
       // The same gauge carries the instruction and the script.
@@ -397,14 +467,14 @@
           setProp(jumps[i], "--level", blend(level, to.levels[i]));
         });
       } else if (resource === "processes") {
-        setProp(gauges, "--shift", "0%");
+        setGaugeShift(0);
       } else {
         const level = blend(from.level, to.level);
         if (resource === "storage") {
           setProp(gauges, "--free", 1 - level);
         } else {
           const size = resource === "terminals" ? 8 : resource === "handles" ? 12 : 24;
-          setProp(gauges, "--count", size * level);
+          setGaugeCount(size * level, size);
         }
       }
     }
@@ -542,11 +612,16 @@
       return button;
     });
 
+    const cellState = Array.from({ length: 9 }, () => ({ hidden: false, value: "", label: "", ariaLabel: "", pressed: "" }));
     function selectGroup(index) {
-      if (selected !== undefined) cells[selected].setAttribute("aria-pressed", "false");
+      if (selected !== undefined) {
+        cells[selected].setAttribute("aria-pressed", "false");
+        cellState[selected].pressed = "false";
+      }
       selected = index;
       const active = index ?? arrivals[shown].activeIndex ?? 0;
       showReading(active);
+      setFlag(print, "data-selected", index !== undefined);
       // A reading can represent the first byte of a longer batch. Only
       // highlight text when the reader explicitly selects a decoder cell.
       if (index === undefined) {
@@ -560,6 +635,7 @@
       mark.toggleAttribute("data-newline", mark.textContent === "\n");
       fresh.replaceChildren(sample.slice(0, start), mark, sample.slice(end));
       cells[index].setAttribute("aria-pressed", "true");
+      cellState[index].pressed = "true";
       if (isScript && !opening) {
         scroll = undefined;
         print.scrollTop = print.scrollHeight;
@@ -570,14 +646,23 @@
       opening = Boolean(item.source);
       extracting = !item.resource;
       print.toggleAttribute("data-instructions", opening);
+      setFlag(print, "data-selected", false);
       if (!opening && !isScript) delete print.dataset.rest;
       channel = item.resource ?? trial.channel;
       track.dataset.resource = channel;
+      if (channel !== "processes") setGaugeShift(0);
+      syncLockKey();
       decoder.querySelector("[data-source]")?.removeAttribute("data-source");
       setFlag(decoder, "data-listening", false);
+      setFlag(inspection, "data-listening", false);
       for (const { cell } of digits) cell.hidden = true;
       // Old instruction cells can wrap into another row when changing methods.
-      cells.forEach(cell => { cell.hidden = true; });
+      cells.forEach((cell, i) => {
+        if (!cellState[i].hidden) {
+          cellState[i].hidden = true;
+          cell.hidden = true;
+        }
+      });
       groupSize = !opening && channel === "terminals" ? 3 : 1;
       const format = usesMorse ? "Morse" : groupSize === 3 ? "Base64" :
         channel === "memory" ? "Hex" : "ASCII";
@@ -648,16 +733,34 @@
       // Reserve the rest of the word so it never jumps to a new line mid-typing.
       print.dataset.rest = endsInText ? source.slice(count).match(/^\S*/)[0] : "";
       for (const [index, cell] of cells.entries()) {
+        const state = cellState[index];
         const group = sample.slice(index * groupSize, (index + 1) * groupSize);
-        cell.hidden = !group;
-        if (!group) continue;
+        const hidden = !group;
+        if (state.hidden !== hidden) {
+          state.hidden = hidden;
+          cell.hidden = hidden;
+        }
+        if (hidden) continue;
         const value = opening && usesMorse ? morse[group] || "␣" :
           displayValue(opening && channel !== "memory" ? "ascii" : channel, group);
         const label = visibleText(group);
-        cell.firstChild.textContent = value;
-        cell.lastChild.textContent = label;
-        cell.setAttribute("aria-label", encoding.textContent + " " + value + " → " + label);
-        cell.setAttribute("aria-pressed", "false");
+        if (state.value !== value) {
+          state.value = value;
+          cell.firstChild.textContent = value;
+        }
+        if (state.label !== label) {
+          state.label = label;
+          cell.lastChild.textContent = label;
+        }
+        const ariaLabel = encoding.textContent + " " + value + " → " + label;
+        if (state.ariaLabel !== ariaLabel) {
+          state.ariaLabel = ariaLabel;
+          cell.setAttribute("aria-label", ariaLabel);
+        }
+        if (state.pressed !== "false") {
+          state.pressed = "false";
+          cell.setAttribute("aria-pressed", "false");
+        }
       }
       if (isScript && !opening) {
         // Start scrolling before blank lines arrive together. Keep the
@@ -670,7 +773,8 @@
     }
 
     function syncScriptScroll(animate, changed) {
-      const target = Math.max(0, print.scrollHeight - print.clientHeight);
+      const viewHeight = printClientHeight || print.clientHeight;
+      const target = Math.max(0, print.scrollHeight - viewHeight);
       if (!animate || changed) {
         print.scrollTop = target;
       } else {
@@ -796,6 +900,8 @@
       const restore = !replying && track.hasAttribute("data-reply");
       track.toggleAttribute("data-reply", replying);
       track.dataset.resource = replying ? trial.reply.channel : channel;
+      if (track.dataset.resource !== "processes") setGaugeShift(0);
+      syncLockKey();
       category.textContent = categories[track.dataset.resource];
       resource.textContent = resources[track.dataset.resource];
       // A calling card is already in the instruction. Preserve its final
@@ -932,10 +1038,14 @@
     });
     const observer = new IntersectionObserver(([entry]) => {
       if (!root.isConnected) return observer.disconnect();
-      visible = entry.intersectionRatio >= 0.6;
-      root.toggleAttribute("data-in-view", visible);
-      setPlaying(playing);
-    }, { threshold: 0.6 });
+      root.toggleAttribute("data-visible", entry.isIntersecting);
+      const nextVisible = entry.intersectionRatio >= 0.6;
+      if (nextVisible !== visible) {
+        visible = nextVisible;
+        root.toggleAttribute("data-in-view", visible);
+        setPlaying(playing);
+      }
+    }, { threshold: [0, 0.6] });
     observer.observe(find(".signal-reel__terminal"));
 
     function seek(next) {
@@ -1099,7 +1209,37 @@
   }
 
   function initialize() {
-    document.querySelectorAll(".signal-reel").forEach(load);
+    const roots = document.querySelectorAll(".signal-reel");
+    if (!roots.length) return;
+    let started = false;
+    const run = () => {
+      if (started) return;
+      started = true;
+      roots.forEach(load);
+    };
+    // A page opened at a #fragment, or returned to with Back, is shown where
+    // the reader was, which may be at or below the explorer. Build it at once
+    // so that the page already has its full height there.
+    const [navigation] = performance.getEntriesByType("navigation");
+    if (window.location.hash || navigation?.type === "back_forward" || !("onpagereveal" in window)) {
+      run();
+      return;
+    }
+    // Arriving through a cross-document view transition, wait for it to end,
+    // so that fetching and building do not compete with the cover morph.
+    // Otherwise start on the next frame.
+    let waitingForTransition = false;
+    window.addEventListener("pagereveal", (event) => {
+      if (event.viewTransition) {
+        waitingForTransition = true;
+        event.viewTransition.finished.then(run, run);
+      } else {
+        run();
+      }
+    }, { once: true });
+    requestAnimationFrame(() => {
+      if (!waitingForTransition) run();
+    });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initialize);
   else initialize();
