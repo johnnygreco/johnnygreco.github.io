@@ -122,8 +122,13 @@
       <meta property="og:image" content="{{ config.site_url }}assets/me.png">
       <meta name="twitter:card" content="summary">
     {%- endif %}
-    <link rel="icon" href="{{ root }}favicon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="{{ root }}apple-touch-icon.png">
+    {#- The tab icon. Browsers that take an SVG icon use the second link and
+        the rest use the first, which is why the .ico comes first and names
+        one size. A browser keeps a tab icon for days under an unchanged
+        address, so raise the number in all three when the icon changes. #}
+    <link rel="icon" href="{{ root }}favicon.ico?v=2" sizes="32x32">
+    <link rel="icon" href="{{ root }}favicon.svg?v=2" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="{{ root }}apple-touch-icon.png?v=2">
     <script>
       (function () {
         var theme;

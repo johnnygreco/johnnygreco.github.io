@@ -18,11 +18,12 @@ scaled up so browsers can resize it smoothly. Run
 is deterministic: the same scene and seed always produce the same image.
 ``--list`` prints the available scenes.
 
-The same run writes four fixed files: ``docs/assets/covers/not-found.png``
+The same run writes five fixed files: ``docs/assets/covers/not-found.png``
 (the picture on the 404 page), ``docs/assets/ufo.svg`` (the flying saucer and
-its alien in the header, which links home), ``docs/favicon.svg`` (the
-terrier's head, the browser-tab icon), and ``docs/apple-touch-icon.png`` (the
-terrier on a dark tile).
+its alien in the header, which links home), ``docs/favicon.svg`` (the same
+saucer drawn 16 squares wide, the browser-tab icon), ``docs/favicon.ico``
+(that icon for browsers that do not take an SVG one), and
+``docs/apple-touch-icon.png`` (that icon on a dark tile).
 """
 
 from __future__ import annotations
@@ -47,7 +48,8 @@ SOURCES = {"data/activity.yml": "activity", "data/projects.yml": "projects"}
 DEFAULT_COVER = DOCS / "assets/covers/default.png"
 NOT_FOUND = DOCS / "assets/covers/not-found.png"
 HOME_MARK = DOCS / "assets/ufo.svg"
-MARK = DOCS / "favicon.svg"
+TAB_ICON = DOCS / "favicon.svg"
+TAB_ICON_ICO = DOCS / "favicon.ico"
 TOUCH_ICON = DOCS / "apple-touch-icon.png"
 
 W, H = 96, 60  # canvas size in art pixels (16:10)
@@ -277,8 +279,7 @@ def agent_legend(colour: str, accent: str = "red", eye: str = "cream") -> Legend
     }  # fmt: skip
 
 
-# The site's mascot: a Boston terrier in a space helmet. pixel_svg() writes
-# the head to docs/favicon.svg, the browser-tab icon. o outline,
+# The site's mascot: a Boston terrier in a space helmet. o outline,
 # h/m helmet shell, g glass, k/w fur, e eyes, p ears and tongue, r radio,
 # c collar, b/s suit, a suit trim.
 ASTRO_TERRIER = [
@@ -356,6 +357,29 @@ UFO_LEGEND = {
     "o": "haze", "w": "white", "i": "ice", "s": "sky", "l": "lime", "k": "void",
     "h": "white", "m": "mist", "d": "dusk", "g": "gold",
 }  # fmt: skip
+
+# The same saucer as the browser-tab icon. A tab shows an icon 16 pixels
+# wide, where the 22-wide saucer above would blur and lose the alien's eyes,
+# so this one is drawn 16 wide: the dome and the alien are the same squares,
+# and the hull is narrower. The blank rows make it square, as an icon must be.
+UFO_ICON = [
+    "................",
+    "................",
+    "......oooo......",
+    "....oowiiioo....",
+    "...owilllliso...",
+    "...oilkllklso...",
+    "...oiillllsso...",
+    "..oooooooooooo..",
+    ".oohhhhhhhhmmoo.",
+    "oohhhhhhhhhmmmoo",
+    "oddgddgddgddgddo",
+    ".ooddddddddddoo.",
+    "..oooddddddooo..",
+    ".....oooooo.....",
+    "................",
+    "................",
+]
 
 # The inspector's magnifying glass, held out to the left. o rim, w/i glass,
 # t handle.
@@ -1405,6 +1429,10 @@ SCENES: dict[str, Callable[[Canvas, random.Random], None]] = {
 # --------------------------------------------------------------------------
 
 
+def png_chunk(tag: bytes, data: bytes) -> bytes:
+    return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data))
+
+
 def encode_png(grid: list[list[str]], scale: int = SCALE) -> bytes:
     """Encode a grid of colour names as an indexed PNG, each cell `scale` pixels square."""
     width = len(grid[0])
@@ -1427,16 +1455,13 @@ def encode_png(grid: list[list[str]], scale: int = SCALE) -> bytes:
                 packed[i // ppb] |= val << (8 - bit_depth * ((i % ppb) + 1))
         raw += b"\x00" + packed + repeat
 
-    def chunk(tag: bytes, data: bytes) -> bytes:
-        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data))
-
     header = struct.pack(">IIBBBBB", width * scale, len(grid) * scale, bit_depth, 3, 0, 0, 0)
     return (
         b"\x89PNG\r\n\x1a\n"
-        + chunk(b"IHDR", header)
-        + chunk(b"PLTE", palette)
-        + chunk(b"IDAT", zlib.compress(bytes(raw), 9))
-        + chunk(b"IEND", b"")
+        + png_chunk(b"IHDR", header)
+        + png_chunk(b"PLTE", palette)
+        + png_chunk(b"IDAT", zlib.compress(bytes(raw), 9))
+        + png_chunk(b"IEND", b"")
     )
 
 
@@ -1446,14 +1471,8 @@ def render(scene: str, seed: int) -> bytes:
     return encode_png(canvas.grid)
 
 
-# The terrier's head, with a mid-tone outline and collar so that it reads on a
-# light or a dark page.
-MARK_ROWS = ASTRO_TERRIER[:15] + ["...aaaaaaaaaa..."]
-MARK_LEGEND = {**TERRIER_LEGEND, "o": "haze", "c": "mist"}
-
-
 def pixel_svg(rows: list[str], legend: Legend) -> str:
-    """A sprite as SVG, one path per colour: the favicon and the header's saucer."""
+    """A sprite as SVG, one path per colour: the header's saucer and the tab icon."""
     assert len({len(row) for row in rows}) == 1, "every row of a sprite must be the same width"
     runs: dict[str, list[str]] = {}
     for y, row in enumerate(rows):
@@ -1471,15 +1490,42 @@ def pixel_svg(rows: list[str], legend: Legend) -> str:
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size}" shape-rendering="crispEdges">{paths}\n</svg>\n'
 
 
+def sprite_png(rows: list[str], legend: Legend, scale: int) -> bytes:
+    """A sprite as a PNG with a clear background, each square `scale` pixels wide."""
+    clear = b"\x00\x00\x00\x00"
+    raw = bytearray()
+    for row in rows:
+        cells = (clear if key == "." else bytes.fromhex(PALETTE[legend[key]][1:]) + b"\xff" for key in row)
+        raw += (b"\x00" + b"".join(cell * scale for cell in cells)) * scale
+    header = struct.pack(">IIBBBBB", len(rows[0]) * scale, len(rows) * scale, 8, 6, 0, 0, 0)
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + png_chunk(b"IHDR", header)
+        + png_chunk(b"IDAT", zlib.compress(bytes(raw), 9))
+        + png_chunk(b"IEND", b"")
+    )
+
+
+def tab_icon_ico() -> bytes:
+    """The tab icon at 16, 32, and 48 pixels in one .ico, for browsers that do not take an SVG icon."""
+    images = [(size, sprite_png(UFO_ICON, UFO_LEGEND, size // len(UFO_ICON))) for size in (16, 32, 48)]
+    offset = 6 + 16 * len(images)
+    entries = b""
+    for size, data in images:
+        entries += struct.pack("<BBBBHHII", size, size, 0, 0, 1, 32, len(data), offset)
+        offset += len(data)
+    return struct.pack("<HHH", 0, 1, len(images)) + entries + b"".join(data for _, data in images)
+
+
 def touch_icon() -> bytes:
-    """The mark on a dark tile, 180px square, for a phone's home screen."""
+    """The tab icon on a dark tile, 180px square, for a phone's home screen."""
     margin = 2
-    side = len(MARK_ROWS[0]) + 2 * margin
+    side = len(UFO_ICON[0]) + 2 * margin
     grid = [["void"] * side for _ in range(side)]
-    for y, row in enumerate(MARK_ROWS):
+    for y, row in enumerate(UFO_ICON):
         for x, key in enumerate(row):
             if key != ".":
-                grid[y + margin][x + margin] = MARK_LEGEND[key]
+                grid[y + margin][x + margin] = UFO_LEGEND[key]
     return encode_png(grid, scale=180 // side)
 
 
@@ -1534,10 +1580,12 @@ def main() -> None:
         print(f"{target.relative_to(ROOT)}  ({scene}, seed {seed})")
     HOME_MARK.write_text(pixel_svg(UFO, UFO_LEGEND))
     print(f"{HOME_MARK.relative_to(ROOT)}  (the saucer in the header)")
-    MARK.write_text(pixel_svg(MARK_ROWS, MARK_LEGEND))
-    print(f"{MARK.relative_to(ROOT)}  (the terrier's head, the browser-tab icon)")
+    TAB_ICON.write_text(pixel_svg(UFO_ICON, UFO_LEGEND))
+    print(f"{TAB_ICON.relative_to(ROOT)}  (the saucer as the browser-tab icon)")
+    TAB_ICON_ICO.write_bytes(tab_icon_ico())
+    print(f"{TAB_ICON_ICO.relative_to(ROOT)}  (the same, for browsers that do not take an SVG icon)")
     TOUCH_ICON.write_bytes(touch_icon())
-    print(f"{TOUCH_ICON.relative_to(ROOT)}  (the terrier as a home-screen icon)")
+    print(f"{TOUCH_ICON.relative_to(ROOT)}  (the saucer as a home-screen icon)")
 
 
 if __name__ == "__main__":
