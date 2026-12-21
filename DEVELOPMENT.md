@@ -415,7 +415,9 @@ The palette is black, white, and gray, with violet as the one accent. `--bg`,
 `--accent` colours hovers, focus rings, selection, and the short rule beside
 the homepage subtitle; `--tint` and
 `--tint-ink` sit behind the few things that are marked, such as the Latest
-flag and the chosen category filter.
+flag and the chosen category filter. The two `theme-color` tags in
+`overrides/main.html` repeat `--bg` for the light and dark themes, and the
+theme toggle reads them, so change them along with `--bg`.
 
 The header and footer links are written in `overrides/main.html`. Profile links
 in the homepage intro and the footer come from `[[project.extra.social]]` in
