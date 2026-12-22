@@ -244,12 +244,30 @@ of who Johnny is, then the work. The newest entry is featured large, and the
 rest follow as a grid of thumbnails. Titles are set in Newsreader and everything
 else in Inter.
 
-The homepage intro is a title and a subtitle, not two sentences. Johnny asked
-(December 2026) for their full stops to go and for the pair to be styled to
-look like a title and subtitle. The title is Newsreader at the site's display
-size. The subtitle is a label under it: spaced Inter capitals after a short
-rule in the accent colour. That treatment is an agent's choice, which he has
-seen in the preview but not commented on.
+The homepage intro is a title, a role, and a subtitle, none of them a
+sentence. Johnny first asked (December 2026) for the full stops to go from the
+title and subtitle and for the pair to be styled to look like one. On
+December 22, 2026 he changed the title to "AI research scientist and builder"
+and asked for a role as well: 'something like "Head of OpenShell Research @
+NVIDIA" with the nvidia logo', 'all as a cohesive, title + role + subtitle'.
+The title is Newsreader at the site's display size. The role is one line of
+Inter at reading size in the ink colour, with NVIDIA's mark before the
+company's name; a narrow screen breaks it before the "@". The subtitle is a
+label under the two: spaced Inter capitals after a short rule in the accent
+colour. Those treatments are an agent's choices. He deployed the title and
+subtitle styled that way without comment, and had not yet seen the role line
+when this was written.
+
+The words are in `docs/index.md`. The title is repeated as `tagline` in
+`zensical.toml`, which the homepage's browser title and the footer show, and
+all three are summarised in the `description` of `docs/index.md` and in
+`site_description`: change them together.
+
+NVIDIA's mark is the path from Simple Icons 16.41.0, written into
+`docs/index.md` with its view box cropped to the outline. It is filled with
+NVIDIA's green (`#76b900`) in both themes. It is a logo, not part of the
+interface, so the rule below that violet is the one accent does not cover it.
+The green is an agent's choice.
 
 Colour comes from the 8-bit covers, which are deliberately playful against a
 restrained page. The interface is black, white, and gray, with only a faint

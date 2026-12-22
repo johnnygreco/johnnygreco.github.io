@@ -421,8 +421,11 @@ theme toggle reads them, so change them along with `--bg`.
 
 The header and footer links are written in `overrides/main.html`. Profile links
 in the homepage intro and the footer come from `[[project.extra.social]]` in
-`zensical.toml`. The profile image and the self-hosted Inter and Newsreader
-fonts live in `docs/assets/`. The flying saucer in the header, with an alien
+`zensical.toml`. The intro's title, role, and subtitle are written in
+`docs/index.md`. The title is repeated as `tagline` in `zensical.toml`, which
+the homepage's browser title and the footer use, and the page's `description`
+and `site_description` summarise all three. The profile image and the
+self-hosted Inter and Newsreader fonts live in `docs/assets/`. The flying saucer in the header, with an alien
 in its dome, links home. It is `docs/assets/ufo.svg`, which `tools/covers.py`
 writes from the `UFO` sprite; edit the sprite and rerun the script to change
 it. The same run writes
