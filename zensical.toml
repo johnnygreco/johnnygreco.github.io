@@ -1,7 +1,7 @@
 [project]
 site_name = "Johnny Greco"
 site_url = "https://johnnygreco.dev/"
-site_description = "Johnny Greco — AI researcher and builder, working on AI safety and security."
+site_description = "Johnny Greco — AI research scientist and builder. Head of OpenShell Research at NVIDIA, working on AI safety and security."
 site_author = "Johnny Greco"
 site_dir = "site"
 extra_css = ["stylesheets/site.css"]
@@ -34,7 +34,7 @@ link = "https://scholar.google.com/citations?user=CDWpgoAAAAAJ"
 
 [project.extra]
 generator = false
-tagline = "AI researcher and builder"
+tagline = "AI research scientist and builder"
 # The categories a piece of writing can be filed under, in the order the
 # filter on the Writing page lists them. Any other category fails the build.
 writing_categories = ["Research", "Announcements", "Musings"]
