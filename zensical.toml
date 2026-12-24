@@ -1,7 +1,7 @@
 [project]
 site_name = "Johnny Greco"
 site_url = "https://johnnygreco.dev/"
-site_description = "Johnny Greco — AI research scientist and builder. Head of OpenShell Research at NVIDIA, working on AI safety and security."
+site_description = "Johnny Greco — AI research scientist and builder. Head of OpenShell Research at NVIDIA. Making AI systems harder to break and easier to trust."
 site_author = "Johnny Greco"
 site_dir = "site"
 extra_css = ["stylesheets/site.css"]
