@@ -37,7 +37,7 @@ generator = false
 tagline = "AI research scientist and builder"
 # The categories a piece of writing can be filed under, in the order the
 # filter on the Writing page lists them. Any other category fails the build.
-writing_categories = ["Research", "Announcements", "Musings"]
+writing_categories = ["Research", "Announcements", "Side Quests"]
 
 [project.markdown_extensions]
 attr_list = {}

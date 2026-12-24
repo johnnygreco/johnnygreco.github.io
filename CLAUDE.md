@@ -79,7 +79,7 @@ a category filter. The Activity page lists everything by year.
 
 A post needs `title`, `description`, `date`, and `category`. A `Writing` entry
 in the feed needs a `category` too. The category must be one of
-`writing_categories` in `zensical.toml` (Research, Announcements, Musings).
+`writing_categories` in `zensical.toml` (Research, Announcements, Side Quests).
 Dates are written `2026-09-28` or `September 28, 2026`, in posts and in the
 feed.
 

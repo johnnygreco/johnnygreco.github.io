@@ -2,7 +2,7 @@
 title: How I simulated nearly 60,000 stars with one prompt
 description: In under ten minutes, GPT-6.3 Astra ran a physics-based simulation of how the globular cluster Arp–Madore 1 would look through Rubin Observatory.
 date: 2026-12-24
-category: Musings
+category: Side Quests
 cover: { scene: rubin, seed: 1193 }
 show_cover: false
 stylesheet: assets/writing/am-1-rubin/comparison.css
