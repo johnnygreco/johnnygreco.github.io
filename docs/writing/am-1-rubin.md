@@ -1,6 +1,6 @@
 ---
-title: How I simulated nearly 60,000 stars with one prompt
-description: In under ten minutes, GPT-6.3 Astra ran a physics-based simulation of how the globular cluster Arp–Madore 1 would look through Rubin Observatory.
+title: How to give your AI agent a virtual telescope
+description: I gave GPT-6.3 Astra one prompt and a reference image. In under ten minutes, it simulated an entire patch of sky as Rubin Observatory would see it.
 date: 2026-12-24
 category: Side Quests
 cover: { scene: rubin, seed: 1193 }
@@ -30,14 +30,16 @@ script: assets/writing/am-1-rubin/comparison.js
     </div>
   </div>
   <figcaption>
-    <span class="am1-caption" aria-live="polite">Simulated AM-1 in Rubin’s g, r, and i bands.</span>
+    <span class="am1-caption" aria-live="polite">Simulated view of Arp–Madore 1 through three of Rubin’s filters.</span>
     <noscript>Enable JavaScript to drag the divider, or open the <a href="../assets/writing/am-1-rubin/reference.png">reference image</a> and <a href="../assets/writing/am-1-rubin/core.png">simulated core</a> separately.</noscript>
   </figcaption>
 </figure>
 
-**No generative AI model rendered the image on the left.** Astra wrote the scripts and ran the simulation. ArtPop used stellar astrophysics to predict each cluster star’s brightness in three filters, then modeled how Earth’s atmosphere and Rubin’s optics spread that light across the detector.
+**No generative AI model drew this image.** Astra used [`artpop-rust`](https://github.com/johnnygreco/artpop-rust) to simulate everything you see, from the globular cluster Arp–Madore 1 (AM-1) to the two tiny galaxies that look like orange smudges near the top.
 
-I gave Astra the reference image on the right and this prompt, lightly edited here. The simulation was ready **9 minutes and 58 seconds** later.
+`artpop-rust` is a Rust port of [ArtPop](https://arxiv.org/abs/2109.13943), the Python package Shany Danieli and I built (by hand 😱) to simulate dwarf galaxies and star clusters one star at a time. We never imagined that just a few years later, an AI agent would be one of our users!
+
+Try it yourself. Attach the reference image to a chat with your coding agent and paste this prompt.
 
 <blockquote class="am1-prompt"><p>Run <code>uvx artpop-rust agent simulate 'Arp–Madore 1 (AM-1) observed with Rubin'</code>. Use published measurements of AM-1 and Rubin’s instrument model to match the attached image as closely as possible.</p>
   <div class="am1-actions" data-search-exclude>
@@ -46,23 +48,15 @@ I gave Astra the reference image on the right and this prompt, lightly edited he
   </div>
 </blockquote>
 
-Shany Danieli and I built [ArtPop](https://arxiv.org/abs/2109.13943), a Python package that simulates galaxies and star clusters one star at a time. My Rust port, [`artpop-rust`](https://github.com/johnnygreco/artpop-rust), includes a command that guides a coding agent through the simulation.
-
 ## What Astra did
 
 <ul class="am1-steps" role="list">
   <li><span aria-hidden="true">🔭</span> Looked up <a href="https://arxiv.org/abs/2611.10127">AM-1’s age, mass, size, metallicity, and distance</a>.</li>
   <li><span aria-hidden="true">⭐</span> Simulated <strong>55,700 cluster stars</strong> using <a href="https://mist.science/">MIST</a> stellar evolution models.</li>
-  <li><span aria-hidden="true">🌌</span> Aligned the field using 78 <a href="https://gaia.aip.de/metadata/gaiadr3/">Gaia</a> stars and added background galaxies from the <a href="https://datalab.noirlab.edu/data/dark-energy-survey">Dark Energy Survey</a>.</li>
-  <li><span aria-hidden="true">📷</span> Simulated Rubin’s <em>g</em>, <em>r</em>, and <em>i</em> images with atmospheric blur, diffraction spikes, and detector noise.</li>
-  <li><span aria-hidden="true">🎨</span> Tuned the color balance and the halos around bright stars to match the reference.</li>
-  <li><span aria-hidden="true">🔁</span> Reran the simulation from the saved inputs without the reference image and reproduced every pixel.</li>
+  <li><span aria-hidden="true">🌌</span> Added foreground stars and thousands of background galaxies using <a href="https://gaia.aip.de/metadata/gaiadr3/">Gaia</a> and <a href="https://datalab.noirlab.edu/data/dark-energy-survey">Dark Energy Survey</a> data.</li>
+  <li><span aria-hidden="true">📷</span> Modeled Earth’s atmosphere, Rubin’s optics, and detector noise.</li>
+  <li><span aria-hidden="true">🎨</span> Tuned the colors and the halos around bright stars.</li>
+  <li><span aria-hidden="true">🔁</span> Reran the simulation without the reference image and got the same result, pixel for pixel.</li>
 </ul>
 
-## Which stars stay put?
-
-Drag the divider across the bright blue star to the right of AM-1. Its diffraction spikes change, but its center barely moves. Now sweep across the cluster. AM-1 keeps its shape while individual stars seem to jump around.
-
-The field stars sit at their catalog positions. ArtPop sampled the cluster stars’ positions at random from a model of AM-1’s density profile.
-
-One bright white star near the center stays put, too. Select **Core** and look just above and left of center. It looks like a cluster member, but [its Gaia parallax](https://vizier.cfa.harvard.edu/viz-bin/VizieR-4?-source=I/355/gaiadr3&Source=4829785802044557312&-out=Source,RA_ICRS,DE_ICRS,Gmag,Plx,e_Plx) puts it about 5,200 light-years away. AM-1 is nearly 390,000 light-years away.
+Watch the cluster as you drag the divider. The surrounding stars and galaxies line up because Astra used their catalog positions. AM-1 keeps its shape, but the stars inside it shuffle around. ArtPop drew a fresh population of stars from the cluster’s measured properties.
