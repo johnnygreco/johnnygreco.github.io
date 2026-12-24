@@ -45,7 +45,7 @@ Create one Markdown file in `docs/writing/`. Its file name becomes the URL, so
 title: My post
 description: One sentence, shown under the title and on cards.
 date: 2026-12-01
-category: Musings
+category: Side Quests
 cover: { scene: overworld }
 ---
 

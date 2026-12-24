@@ -54,7 +54,7 @@ Create `docs/writing/my-post.md`. The file name becomes the URL
 title: My post
 description: One sentence, shown under the title and on cards.
 date: 2026-12-01
-category: Musings
+category: Side Quests
 cover: { scene: overworld }
 ---
 
@@ -84,7 +84,7 @@ A missing or invalid field fails the build with a message naming the file.
 ### Categories
 
 The categories are `writing_categories` in `zensical.toml`: `Research`,
-`Announcements`, and `Musings`. Edit that list to add, rename, or reorder them.
+`Announcements`, and `Side Quests`. Edit that list to add, rename, or reorder them.
 Posts and the `Writing` entries in `data/activity.yml` are filed under one
 each. The Writing page shows a filter once the pieces span more than one
 category, and only offers categories that are in use.
