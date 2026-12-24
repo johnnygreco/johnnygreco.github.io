@@ -125,10 +125,32 @@
   font: inherit;
 }
 
-.am1-prompt button {
+.am1-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
   margin-top: 0.75rem;
+  font-size: 0.8125rem;
+}
+
+.am1-prompt button {
   background: var(--tint);
   color: var(--tint-ink);
+}
+
+.prose .am1-steps {
+  list-style: none;
+  padding-left: 1.9em;
+}
+
+.am1-steps li {
+  position: relative;
+}
+
+.am1-steps li > span {
+  position: absolute;
+  left: -1.9em;
 }
 
 @media (max-width: 25rem) {
