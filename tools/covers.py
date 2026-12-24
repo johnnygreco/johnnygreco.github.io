@@ -422,6 +422,39 @@ CRAB = [
 CRAB_LEGEND = {"o": "orange", "r": "red", "k": "void"}
 
 
+# Rubin's open shutters frame the telescope ring. The bands on the right
+# are the louvers on the side of the enclosure.
+RUBIN_DOME = [
+    ".....wwwwwwwhhhhhhhhhhhhwwwwwww..",
+    "....wiiiiimvnnnnnnnnnnnwiiiiiimh.",
+    "...wiiiiimvndddddddddnwiiiiiimhh.",
+    "..wiiiiimvnnnnnnnnnnnwiiiiiimhhd.",
+    ".wiiiiimvvvvvvvvvvvvwiiiiiimhhhd.",
+    "wiwwwwmvvvvvvvvvvvvwiwwwwwmhhhhd.",
+    "wimmmmhvvvvvvvvvvvvwimmmmmhddddhd",
+    "wimmmmhvvvssiiissvvwimmmmmhhhhhhd",
+    "wimmmmhvvibvvvvvbsbwimmmmmhddddhd",
+    "wimmmmhvivvbvvvbvsvwimmmmmhhhhhhd",
+    "wimmmmhvsbvvbhhvbbvwimmmmmhddddhd",
+    "wimmmmhvbsbvbbbbbsbwimmmmmhhhhhhd",
+    "wimmmmhvvbbssissbbvwimmmmmhddddhd",
+    "wimmmmhvvvbbvvvbbvvwimmmmmhhhhhhd",
+    "wimmmmhvvvvbsssbvvvwimmmmmhddddhd",
+    "sbbbbbdvvvvvvvvvvvvbbbbbbbdhhhhd.",
+    ".vnnnnnndddddddddddnnnnnnnddddhd.",
+    "..hhhhddmmmmmmmmmmhhdhhhhhdhhhhd.",
+    "..ddddddmmmmmmmmmmhhddddddddddhd.",
+    "..hhhhddmmmmmmmmmmhhdhhhhhdhhhhd.",
+    "..ddddddhhhhhhhhhhddddddddddddd..",
+    "..nnnnnnnnnnnnnnnnnnnnnnnnnnnnn..",
+]
+
+RUBIN_LEGEND = {
+    "w": "white", "i": "ice", "m": "mist", "h": "haze", "d": "dusk",
+    "n": "night", "v": "void", "s": "sky", "b": "royal",
+}  # fmt: skip
+
+
 GEM = [
     "..w..",
     ".wii.",
@@ -1353,6 +1386,70 @@ def telescope(c: Canvas, rng: random.Random) -> None:
                 c.px(x, y, colour)
 
 
+def rubin(c: Canvas, rng: random.Random) -> None:
+    """Rubin on Cerro Pachón, with the dome open under a globular cluster."""
+    c.sky(0, 19, ["void", "night"], blend=0.75)
+    c.sky(19, 36, ["night", "dusk", "haze", "rose", "orange"], blend=1)
+    c.stars(rng, 62, 25, sparkles=0)
+    core = ["cream", "gold", "white"]
+    halo = ["ice", "white", "gold", "mist", "haze"]
+    for _ in range(235):
+        r, angle = 12 * rng.random() ** 1.8, rng.uniform(0, math.tau)
+        x, y = round(25 + r * math.cos(angle)), round(13 + r * math.sin(angle))
+        c.px(x, y, rng.choice(core if r < 3 else halo))
+    for x, y, light in ((7, 18, "ice"), (41, 5, "cream"), (87, 14, "ice")):
+        c.hline(x - 2, y, 5, "haze")
+        c.vline(x, y - 2, 5, "haze")
+        c.hline(x - 1, y, 3, light)
+        c.vline(x, y - 1, 3, light)
+        c.px(x, y, "white")
+
+    c.peaks(rng, 42, "dusk", 10, 6, 11, lit="sand")
+    c.peaks(rng, 48, "night", 8, 6, 11, lit="haze")
+
+    c.sprite(50, 10, RUBIN_DOME, RUBIN_LEGEND)
+
+    # Cylindrical base and the lift between the dome and the service building.
+    c.rect(53, 32, 27, 13, "mist")
+    c.rect(53, 32, 6, 12, "white")
+    c.rect(71, 32, 7, 12, "haze")
+    c.rect(78, 32, 2, 12, "dusk")
+    c.hline(53, 33, 27, "dusk")
+    c.rect(42, 30, 15, 8, "mist")
+    c.rect(42, 30, 4, 8, "white")
+    c.hline(43, 29, 11, "white")
+    c.hline(46, 30, 11, "haze")
+
+    # Three overlapping tiers with deep shadows under their projecting eaves.
+    c.rect(12, 44, 48, 11, "night")
+    for x in range(20, 54):
+        c.vline(x, 44, min(x - 15, 11, 57 - x), "haze")
+    for tier, (left, right) in enumerate(((24, 66), (16, 63), (13, 59))):
+        for dy in range(5):
+            edge = left - (2 * dy if tier == 0 else dy)
+            for x in range(edge, right + 1):
+                y = 34 + tier * 5 + dy + (66 - x) // 18
+                colour = "mist" if dy < 4 else "dusk"
+                if x < edge + 4:
+                    colour = "white" if dy < 4 else "haze"
+                if dy == 0 and tier == 0:
+                    colour = "white"
+                c.px(x, y, colour)
+    for x in (17, 20, 23):
+        c.hline(x, 52, 2, "gold")
+    c.rect(32, 52, 4, 3, "night")
+
+    # A broken rocky ridge in front of the lower floors.
+    for x in range(W):
+        y = round(55 - min(14, max(0, (x - 39) * 0.43)) + max(0, (x - 83) * 0.6))
+        y += rng.choice([0, 0, 0, -1, 1])
+        c.vline(x, y, H - y, "void")
+        c.vline(x, y, rng.randrange(2, 6), "night")
+        c.px(x, y, rng.choice(["haze", "dusk", "dusk", "brick"]))
+        for _ in range(2):
+            c.px(x, y + rng.randrange(2, 9), rng.choice(["dusk", "night", "void"]))
+
+
 def nightsky(c: Canvas, rng: random.Random) -> None:
     """The fallback cover: the astronaut terrier on a quiet hill under a crescent moon."""
     c.sky(0, 48, ["void", "night", "dusk", "haze"], blend=0.5)
@@ -1419,6 +1516,7 @@ SCENES: dict[str, Callable[[Canvas, random.Random], None]] = {
     "keys": keys,
     "signal": signal,
     "telescope": telescope,
+    "rubin": rubin,
     "nightsky": nightsky,
     "adrift": adrift,
 }
