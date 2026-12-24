@@ -1,6 +1,6 @@
 ---
-title: Can a coding agent simulate a globular cluster?
-description: I gave Codex an image of Arp–Madore 1 (AM-1) and asked it to simulate the view through Rubin Observatory.
+title: Can GPT-6.3 Astra simulate a globular cluster?
+description: I gave it an image of Arp–Madore 1 and asked for the view through Rubin Observatory.
 date: 2026-12-24
 category: Musings
 cover: { scene: telescope, seed: 1193 }
@@ -8,6 +8,29 @@ show_cover: false
 stylesheet: assets/writing/am-1-rubin/comparison.css
 script: assets/writing/am-1-rubin/comparison.js
 ---
+
+<blockquote class="am1-prompt"><p>Run <code>uvx artpop-rust agent simulate 'Arp–Madore 1 (AM-1) observed with Rubin'</code>. Use published measurements of AM-1 and Rubin’s instrument model to match the attached image as closely as possible.</p>
+  <div class="am1-actions" data-search-exclude>
+    <button type="button" hidden aria-live="polite">Copy prompt</button>
+    <a href="../assets/writing/am-1-rubin/reference.png" download="am-1-rubin.png">Download reference image</a>
+  </div>
+</blockquote>
+
+Shany Danieli and I built [ArtPop](https://arxiv.org/abs/2109.13943), a Python package that simulates images of galaxies and star clusters one star at a time. My Rust port, [`artpop-rust`](https://github.com/johnnygreco/artpop-rust), includes the `agent simulate` command to guide a coding agent through a simulation.
+
+## What Astra did
+
+<ul class="am1-steps" role="list">
+  <li><span aria-hidden="true">🔭</span> Looked up <a href="https://arxiv.org/abs/2611.10127">AM-1’s age, mass, size, metallicity, and distance</a>.</li>
+  <li><span aria-hidden="true">⭐</span> Simulated <strong>55,700 cluster stars</strong> using <a href="https://mist.science/">MIST</a> stellar evolution models.</li>
+  <li><span aria-hidden="true">🌌</span> Aligned the field using 78 <a href="https://gaia.aip.de/metadata/gaiadr3/">Gaia</a> stars and added background galaxies from the <a href="https://datalab.noirlab.edu/data/dark-energy-survey">Dark Energy Survey</a>.</li>
+  <li><span aria-hidden="true">📷</span> Simulated Rubin’s <em>g</em>, <em>r</em>, and <em>i</em> images with atmospheric blur, diffraction spikes, and detector noise.</li>
+  <li><span aria-hidden="true">🎨</span> Tuned the color balance and the halos around bright stars to match the reference.</li>
+</ul>
+
+## Which stars stay put?
+
+Drag the divider across the bright blue star just to the right of AM-1. Its diffraction spikes change, but its center barely moves. Now sweep back across the cluster.
 
 <figure class="am1" data-search-exclude>
   <div class="am1-toolbar" hidden>
@@ -35,14 +58,6 @@ script: assets/writing/am-1-rubin/comparison.js
   </figcaption>
 </figure>
 
-Watch the bright star just to the right of AM-1 as you drag the divider. It barely moves. Codex matched 78 stars in the reference image to [Gaia](https://gaia.aip.de/metadata/gaiadr3/) to set the scale, then used Gaia and [Dark Energy Survey](https://datalab.noirlab.edu/data/dark-energy-survey) catalogs to rebuild the surrounding field.
+AM-1 keeps its shape even as individual stars seem to jump around. Astra used catalog positions for the surrounding stars. For the cluster itself, ArtPop drew positions at random from a model of AM-1’s density profile.
 
-Inside the cluster, the stars change places. Codex used [AM-1’s measured age, mass, metallicity, and size](https://arxiv.org/pdf/2611.10127) to draw a new population of 55,700 stars with [ArtPop Rust](https://github.com/johnnygreco/artpop-rust). It modeled atmospheric blurring, diffraction spikes, and detector noise, then tuned the colors to match the reference.
-
-## Try it yourself
-
-Attach the <a href="../assets/writing/am-1-rubin/reference.png" download="am-1-rubin.png">reference image</a> to a chat with your coding agent and give it this prompt.
-
-<blockquote class="am1-prompt"><p>Run <code>uvx artpop-rust agent simulate 'AM-1 observed with Rubin'</code>. Use published measurements of AM-1 and Rubin’s instrument model to match the attached image as closely as possible.</p>
-  <button type="button" hidden aria-live="polite">Copy prompt</button>
-</blockquote>
+One bright white star near the center stays put, too. Select **Core** and look just above and left of center. It looks like a cluster member, but [its Gaia parallax](https://vizier.cfa.harvard.edu/viz-bin/VizieR-4?-source=I/355/gaiadr3&Source=4829785802044557312&-out=Source,RA_ICRS,DE_ICRS,Gmag,Plx,e_Plx) puts it about 5,200 light-years away. AM-1 is nearly 390,000 light-years away.
