@@ -41,7 +41,7 @@ script: assets/writing/am-1-rubin/comparison.js
 
 Try it yourself. Attach the reference image to a chat with your coding agent and paste this prompt.
 
-<blockquote class="am1-prompt"><p>Run <code>uvx artpop-rust agent simulate 'Arp–Madore 1 (AM-1) observed with Rubin'</code>. Use published measurements of AM-1 and Rubin’s instrument model to match the attached image as closely as possible.</p>
+<blockquote class="am1-prompt"><p>Run <code>uvx artpop-rust agent simulate 'Arp–Madore 1 (AM-1) observed with Rubin'</code>. Make it look as close to the attached image as possible, with real physics and astrophysics motivating your choices.</p>
   <div class="am1-actions" data-search-exclude>
     <button type="button" hidden aria-live="polite">Copy prompt</button>
     <a href="../assets/writing/am-1-rubin/reference.png" download="am-1-rubin.png">Download reference image</a>
