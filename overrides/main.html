@@ -245,7 +245,7 @@
                 </div>
               {% endif %}
             </header>
-            {% if cover %}
+            {% if cover and meta.show_cover != false %}
               <img class="article__cover" src="{{ cover | url }}" alt="" width="1536" height="960" fetchpriority="high" style="view-transition-name: cover-{{ slug }}">
             {% endif %}
             <div class="article__body">
