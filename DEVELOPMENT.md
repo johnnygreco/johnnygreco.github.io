@@ -412,19 +412,18 @@ route-specific container widths.
 
 The palette is black, white, and gray, with violet as the one accent. `--bg`,
 `--raise`, `--line`, `--text`, `--muted`, and `--ink` are the neutrals;
-`--accent` colours hovers, focus rings, selection, and the short rule beside
-the homepage subtitle; `--tint` and
-`--tint-ink` sit behind the few things that are marked, such as the Latest
+`--accent` colours hovers, focus rings, selection, and the default callout rule.
+`--tint` and `--tint-ink` sit behind the few things that are marked, such as the Latest
 flag and the chosen category filter. The two `theme-color` tags in
 `overrides/main.html` repeat `--bg` for the light and dark themes, and the
 theme toggle reads them, so change them along with `--bg`.
 
 The header and footer links are written in `overrides/main.html`. Profile links
 in the homepage intro and the footer come from `[[project.extra.social]]` in
-`zensical.toml`. The intro's title, role, and subtitle are written in
+`zensical.toml`. The intro's title and role are written in
 `docs/index.md`. The title is repeated as `tagline` in `zensical.toml`, which
 the homepage's browser title and the footer use, and the page's `description`
-and `site_description` summarise all three. The profile image and the
+and `site_description` summarise both. The profile image and the
 self-hosted Inter and Newsreader fonts live in `docs/assets/`. The flying saucer in the header, with an alien
 in its dome, links home. It is `docs/assets/ufo.svg`, which `tools/covers.py`
 writes from the `UFO` sprite; edit the sprite and rerun the script to change

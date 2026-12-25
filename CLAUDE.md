@@ -244,23 +244,15 @@ of who Johnny is, then the work. The newest entry is featured large, and the
 rest follow as a grid of thumbnails. Titles are set in Newsreader and everything
 else in Inter.
 
-The homepage intro is a title, a role, and a subtitle, none of them a
-sentence. Johnny first asked (December 2026) for the full stops to go from the
-title and subtitle and for the pair to be styled to look like one. On
-December 22, 2026 he changed the title to "AI research scientist and builder"
-and asked for a role as well: 'something like "Head of OpenShell Research @
-NVIDIA" with the nvidia logo', 'all as a cohesive, title + role + subtitle'.
-The title is Newsreader at the site's display size. The role is one line of
-Inter at reading size in the ink colour, with NVIDIA's mark before the
-company's name; a narrow screen breaks it before the "@". The subtitle is a
-label under the two: spaced Inter capitals after a short rule in the accent
-colour. Those treatments are an agent's choices. He deployed the title and
-subtitle styled that way without comment, and had not yet seen the role line
-when this was written.
+The homepage intro pairs the title "AI research scientist and builder" with
+the role "Head of OpenShell Research @ NVIDIA". Johnny asked to remove the
+subtitle. The title uses Newsreader at the site's display size. The role uses
+Inter at reading size with NVIDIA's mark before the company's name. A narrow
+screen breaks the line before the "@".
 
 The words are in `docs/index.md`. The title is repeated as `tagline` in
 `zensical.toml`, which the homepage's browser title and the footer show, and
-all three are summarised in the `description` of `docs/index.md` and in
+both lines are summarised in the `description` of `docs/index.md` and in
 `site_description`: change them together.
 
 NVIDIA's mark is the path from Simple Icons 16.41.0, written into
@@ -275,8 +267,7 @@ indigo cast in the neutrals, and violet is the one accent. Johnny asked for the
 purple to be present but not prominent, and for the dark theme to be built from
 blacks and grays with purple alongside them: a near-black page, gray surfaces
 and rules, violet accents. So keep violet to small things: `--accent` for prose
-link hovers, focus rings, selection, the default callout rule, and the short
-rule beside the homepage subtitle, and `--tint`
+link hovers, focus rings, selection, and the default callout rule. Use `--tint`
 behind what is marked (the Latest flag, the chosen category filter). Do not
 tint the page or large surfaces purple again.
 
