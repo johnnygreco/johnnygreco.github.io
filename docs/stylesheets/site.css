@@ -817,7 +817,7 @@ a[target="_blank"]:hover .arrow {
    -------------------------------------------------------------------------- */
 
 .hero {
-  padding-block: clamp(3rem, 7vw, 5.5rem) clamp(2.5rem, 5vw, 3.75rem);
+  padding-block: clamp(3rem, 7vw, 5.5rem) clamp(2.25rem, 4.5vw, 3.375rem);
 }
 
 /* The header carries no name, so the photo and the name here say whose site
