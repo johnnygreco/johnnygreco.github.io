@@ -347,7 +347,7 @@ The index has one entry for each page and one for each heading that has an
 - So that nothing is found twice, every other listing of an item carries
   `data-search-exclude`: the featured item and the cards on the homepage and
   the Writing page, and a post's row on the Activity page.
-- Headings that only label a listing ("Recent", "Earlier", the years) are
+- Headings that only label a listing ("Recent activity", "Earlier", the years) are
   marked `data-search-exclude`, which drops their whole section.
 
 `data-search-exclude` on any other element leaves its text out. The indexer

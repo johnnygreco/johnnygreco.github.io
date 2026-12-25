@@ -74,12 +74,12 @@ Read the post <span class="arrow" aria-hidden="true">→</span>
 {%- endmacro -%}
 
 {#- The large, highlighted card for the newest entry. -#}
-{%- macro feature(item, root="", label="kind", flag="Latest") -%}
+{%- macro feature(item, root="", label="kind", flag="Latest", heading_level=2) -%}
 <a class="feature" href="{{ href(item, root) }}"{{ target(item) }}{{ category(item) }} data-search-exclude>
 <div class="feature__media"{{ morph(item) }}><img src="{{ image(item, root) }}" alt="" width="1536" height="960" fetchpriority="high"></div>
 <div class="feature__body">
 <p class="meta"><span class="meta__flag">{{ flag }}</span>{{ tag(item, label) }}<time datetime="{{ item.iso }}">{{ short_date(item.date) }}</time></p>
-<h2 class="feature__title">{{ item.title | e }}</h2>
+<h{{ heading_level }} class="feature__title">{{ item.title | e }}</h{{ heading_level }}>
 <p class="feature__text">{{ item.description | e }}</p>
 <p class="more">{{ destination(item) }}</p>
 </div>

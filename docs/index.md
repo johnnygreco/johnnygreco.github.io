@@ -20,16 +20,13 @@ layout: wide
   </ul>
 </section>
 
-<section class="section section--first" aria-label="Latest post">
-  {{ cards.feature(activity[0]) }}
-</section>
-
-<section class="section" aria-labelledby="recent">
+<section class="section section--first" aria-labelledby="recent">
   <div class="section__head">
-    <h2 class="section__label" id="recent" data-search-exclude>Recent</h2>
+    <h2 class="section__label" id="recent" data-search-exclude>Recent activity</h2>
     <a class="text-link" href="activity/">All activity <span class="arrow" aria-hidden="true">→</span></a>
   </div>
-  <div class="grid">
+  {{ cards.feature(activity[0], heading_level=3) }}
+  <div class="section grid">
   {% for item in activity[1:7] %}
     {{ cards.card(item) }}
   {% endfor %}
