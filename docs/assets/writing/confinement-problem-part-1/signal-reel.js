@@ -1226,7 +1226,7 @@
       return;
     }
     // Arriving through a cross-document view transition, wait for it to end,
-    // so that fetching and building do not compete with the cover morph.
+    // so that fetching and building do not compete with the page's cross-fade.
     // Otherwise start on the next frame.
     let waitingForTransition = false;
     window.addEventListener("pagereveal", (event) => {

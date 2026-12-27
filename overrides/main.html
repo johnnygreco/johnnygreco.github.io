@@ -249,7 +249,7 @@
               {% endif %}
             </header>
             {% if cover and meta.show_cover != false %}
-              <img class="article__cover" src="{{ cover | url }}" alt="" width="1536" height="960" fetchpriority="high" style="view-transition-name: cover-{{ slug }}">
+              <img class="article__cover" src="{{ cover | url }}" alt="" width="1536" height="960" fetchpriority="high">
             {% endif %}
             <div class="article__body">
               {% if show_outline %}
@@ -311,7 +311,7 @@
                     {%- set other_slug = other.url | replace("writing/", "") | replace("/", "") -%}
                     {%- set other_image = other.meta.image or ("assets/covers/" ~ other_slug ~ ".png" if other.meta.cover else "assets/covers/default.png") -%}
                     <a class="row" href="{{ root }}{{ other.url }}">
-                      <div class="row__media" style="view-transition-name: cover-{{ other_slug }}"><img src="{{ root }}{{ other_image }}" alt="" width="1536" height="960" loading="lazy" decoding="async"></div>
+                      <div class="row__media"><img src="{{ root }}{{ other_image }}" alt="" width="1536" height="960" loading="lazy" decoding="async"></div>
                       <div class="row__body">
                         <p class="meta"><span>{{ other.meta.category }}</span><time datetime="{{ entry.key }}">{{ months[(entry.key[5:7] | int) - 1][:3] }} {{ entry.key[8:10] | int }}, {{ entry.key[:4] }}</time></p>
                         <h3 class="row__title">{{ other.title }}</h3>

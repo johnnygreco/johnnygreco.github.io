@@ -49,12 +49,6 @@
 {%- if item.external %} target="_blank" rel="noopener noreferrer"{% endif -%}
 {%- endmacro -%}
 
-{#- A self-hosted post's thumbnail grows into the cover on the way to the post:
-    overrides/main.html gives the cover the same view-transition-name. -#}
-{%- macro morph(item) -%}
-{%- if not item.external and item.slug is defined %} style="view-transition-name: cover-{{ item.slug }}"{% endif -%}
-{%- endmacro -%}
-
 {%- macro image(item, root) -%}
 {{ root }}{{ item.image if item.image is defined else "assets/covers/default.png" }}
 {%- endmacro -%}
@@ -76,7 +70,7 @@ Read the post <span class="arrow" aria-hidden="true">→</span>
 {#- The large, highlighted card for the newest entry. -#}
 {%- macro feature(item, root="", label="kind", flag="Latest", heading_level=2) -%}
 <a class="feature" href="{{ href(item, root) }}"{{ target(item) }}{{ category(item) }} data-search-exclude>
-<div class="feature__media"{{ morph(item) }}><img src="{{ image(item, root) }}" alt="" width="1536" height="960" fetchpriority="high"></div>
+<div class="feature__media"><img src="{{ image(item, root) }}" alt="" width="1536" height="960" fetchpriority="high"></div>
 <div class="feature__body">
 <p class="meta"><span class="meta__flag">{{ flag }}</span>{{ tag(item, label) }}<time datetime="{{ item.iso }}">{{ short_date(item.date) }}</time></p>
 <h{{ heading_level }} class="feature__title">{{ item.title | e }}</h{{ heading_level }}>
@@ -90,7 +84,7 @@ Read the post <span class="arrow" aria-hidden="true">→</span>
     cover, a date, and a title. -#}
 {%- macro selected(item, root="") -%}
 <a class="card" href="{{ href(item, root) }}"{{ target(item) }}{% if item.external %} title="{{ item.source | e }}"{% endif %} data-search-exclude>
-<div class="card__media"{{ morph(item) }}><img src="{{ image(item, root) }}" alt="" width="1536" height="960" decoding="async"></div>
+<div class="card__media"><img src="{{ image(item, root) }}" alt="" width="1536" height="960" decoding="async"></div>
 <p class="meta"><time datetime="{{ item.iso }}">{{ short_date(item.date) }}</time></p>
 <h3 class="card__title">{{ item.title | e }}{% if item.external %}&nbsp;<span class="arrow" aria-hidden="true">↗</span>{% endif %}</h3>
 </a>
@@ -100,7 +94,7 @@ Read the post <span class="arrow" aria-hidden="true">→</span>
     a title. -#}
 {%- macro brief(item, root="") -%}
 <a class="brief" href="{{ href(item, root) }}"{{ target(item) }}{% if item.external %} title="{{ item.source | e }}"{% endif %} data-search-exclude>
-<div class="brief__media"{{ morph(item) }}><img src="{{ image(item, root) }}" alt="" width="1536" height="960" decoding="async"></div>
+<div class="brief__media"><img src="{{ image(item, root) }}" alt="" width="1536" height="960" decoding="async"></div>
 <div class="brief__body">
 <p class="meta"><time datetime="{{ item.iso }}">{{ short_date(item.date) }}</time></p>
 <h3 class="brief__title">{{ item.title | e }}{% if item.external %}&nbsp;<span class="arrow" aria-hidden="true">↗</span>{% endif %}</h3>
@@ -111,7 +105,7 @@ Read the post <span class="arrow" aria-hidden="true">→</span>
 {#- A post in the thumbnail grid. -#}
 {%- macro card(item, root="", label="kind") -%}
 <a class="card" href="{{ href(item, root) }}"{{ target(item) }}{{ category(item) }} data-search-exclude>
-<div class="card__media"{{ morph(item) }}><img src="{{ image(item, root) }}" alt="" width="1536" height="960" loading="lazy" decoding="async"></div>
+<div class="card__media"><img src="{{ image(item, root) }}" alt="" width="1536" height="960" loading="lazy" decoding="async"></div>
 <p class="meta">{{ tag(item, label) }}<time datetime="{{ item.iso }}">{{ short_date(item.date) }}</time></p>
 <h3 class="card__title">{{ item.title | e }}</h3>
 <p class="card__text">{{ item.description | e }}</p>
@@ -133,7 +127,7 @@ Read the post <span class="arrow" aria-hidden="true">→</span>
 {#- A compact row in the chronological archive. -#}
 {%- macro row(item, root="", eager=false) -%}
 <a class="row" href="{{ href(item, root) }}"{{ target(item) }}{% if not item.external %} data-search-exclude{% endif %}>
-<div class="row__media"{{ morph(item) }}><img src="{{ image(item, root) }}" alt="" width="1536" height="960"{% if not eager %} loading="lazy"{% endif %} decoding="async"></div>
+<div class="row__media"><img src="{{ image(item, root) }}" alt="" width="1536" height="960"{% if not eager %} loading="lazy"{% endif %} decoding="async"></div>
 <div class="row__body">
 <p class="meta"><span>{{ item.kind | e }}</span><time datetime="{{ item.iso }}">{{ short_date(item.date) }}</time></p>
 <h3 class="row__title"{% if item.external %} id="{{ item.title | anchor }}"{% endif %}>{{ item.title | e }}</h3>

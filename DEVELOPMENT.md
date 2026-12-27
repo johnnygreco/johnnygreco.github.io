@@ -467,10 +467,11 @@ ffmpeg -i docs/assets/me.png -vf scale=160:160:flags=lanczos -frames:v 1 -q:v 2 
 
 A few things happen without any upkeep:
 
-- **Page transitions.** Moving between pages cross-fades, and a post's
-  thumbnail grows into its cover. This is CSS (`@view-transition` in
-  `site.css`) plus a name that the templates derive from the post's file name.
-  Browsers without the feature, and visitors who ask for reduced motion, get an
+- **Page transitions.** Moving between pages is one short cross-fade of the
+  whole page, in which nothing moves. This is CSS (`@view-transition` in
+  `site.css`). No element has a `view-transition-name`, and none should get
+  one: the browser would fly it across the screen between pages. Browsers
+  without the feature, and visitors who ask for reduced motion, get an
   ordinary page load.
 - **More writing.** The end of a post lists up to three other self-hosted
   posts, newest first, from their front matter.

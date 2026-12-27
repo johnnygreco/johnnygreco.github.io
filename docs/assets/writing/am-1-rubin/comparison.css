@@ -17,6 +17,21 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* The script reveals the toolbar and the copy button. Where scripts run,
+   hold their places from the first paint, so that the picture and the text
+   under them do not drop when they appear. */
+@media (scripting: enabled) {
+  .prose .am1 .am1-toolbar[hidden] {
+    display: flex;
+    visibility: hidden;
+  }
+
+  .prose .am1-prompt button[hidden] {
+    display: inline-block;
+    visibility: hidden;
+  }
+}
+
 .am1-views {
   padding: 0.2rem;
   border-radius: var(--radius);

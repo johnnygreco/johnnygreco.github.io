@@ -37,7 +37,11 @@
   figure.querySelector(".am1-toolbar").hidden = false;
 
   const copy = document.querySelector(".am1-prompt button");
-  if (!navigator.clipboard) return;
+  if (!navigator.clipboard) {
+    // comparison.css holds the button's place until it is shown: give it back.
+    copy.remove();
+    return;
+  }
   copy.hidden = false;
   let reset;
   copy.addEventListener("click", async () => {

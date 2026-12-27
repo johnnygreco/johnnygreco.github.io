@@ -471,14 +471,34 @@ changing templates or styles.
   local fonts resized to the web fonts' width, shown until those arrive, so
   that titles do not re-wrap and push the page down. Measure the numbers again
   if a font is replaced.
-- Moving between pages uses cross-document view transitions, in CSS only: a
-  short cross-fade, and a post's thumbnail grows into its cover. The two share
-  `view-transition-name: cover-<post file name>`, written by
-  `includes/cards.html` (from `slug` in `tools/feed.py`) and by
-  `overrides/main.html`. A name must be unique on a page, so a page should not
-  list the same post's cover twice. The homepage does not, because Recent
-  activity leaves out what Selected Writing shows. Reduced motion turns the
-  transitions off.
+- Moving between pages is one cross-fade of the whole page, 0.2 seconds
+  long, in CSS only (a cross-document view transition, `@view-transition` in
+  `site.css`). Nothing in it moves, and no element has a
+  `view-transition-name`. Do not add one. Until December 27, 2026 a post's
+  cover shared a name with its thumbnails (`cover-<post file name>`), meant
+  to make the thumbnail grow into the cover. The browser flies a named
+  element between any two pages that both show it, so covers also crossed
+  the screen between the homepage, the Writing page, and the Activity page,
+  and flew in from thousands of pixels away on the way back from a post.
+  Johnny's words: "When going back or clicking around the site, some images
+  slide across the page into place. This is very much not what we want.
+  everything must be smooth and seamless with every click." Taking the names
+  off the covers is an agent's fix for that. Taking the header's name off
+  too (`site-header`, which only kept covers from sliding over it) was an
+  agent's choice. Reduced motion turns the transition off.
+- Nothing should move after a page appears. The same day, every page was
+  loaded on a slow connection with an empty cache and scrolled to its end:
+  the browser recorded no layout shift above 0.0003 on any page but the
+  walkthrough (below). Two things were fixed to get there. On the telescope
+  post, the picture dropped 56 pixels when its script showed the toolbar
+  above it; `comparison.css` now holds the toolbar's and the copy button's
+  places wherever scripts run (`@media (scripting: enabled)`). So when a
+  script reveals something, hold its space first. On the 404 page, the title
+  fitted one line in the stand-in font and two in Newsreader; a `max-width`
+  keeps it on two beside the picture. What is left is text re-wrapping by a
+  line when a web font replaces its stand-in on a first visit over a slow
+  connection (one outline entry and one line of the confinement walkthrough
+  at 1300 pixels wide). That was left alone.
 - A post's outline marks the section being read (CSS `scroll-target-group`,
   where supported) and folds into a disclosure on screens too narrow for the
   margin. The end of a post lists up to three other posts. `overrides/main.html`
@@ -501,11 +521,11 @@ from a phone or from Safari or Firefox, which nobody has tested.
 
 - Changing theme is one cross-fade (a same-document view transition). While
   it runs, `<html>` carries `data-theme-switching`, and `site.css` uses that
-  to switch off every element's own transition and the named view-transition
-  groups (the header, the covers), so the browser fades one picture of the
-  page. The script reads the two page colours from the `theme-color` tags in
-  `overrides/main.html` instead of asking for a computed style, so those tags
-  must repeat `--bg` for each theme: change them together.
+  to switch off every element's own transition, so the browser fades one
+  picture of the page. The script reads the two page colours from the
+  `theme-color` tags in `overrides/main.html` instead of asking for a
+  computed style, so those tags must repeat `--bg` for each theme: change
+  them together.
 - Reduced motion uses `transition: none`. It used to set a near-zero
   duration, which still starts a transition on every element: a theme change
   on the confinement post then blocked for 200 ms, and now takes about 40.
@@ -513,7 +533,7 @@ from a phone or from Safari or Firefox, which nobody has tested.
 - The trial explorer is built on the first frame, while the reader is still
   at the top of the post, so the page does not change height under them
   later. Arriving through a page transition, it waits for that to end, which
-  keeps a long frame out of the cover's animation. With a `#fragment` in the
+  keeps a long frame out of the fade. With a `#fragment` in the
   address, or when the reader comes back with Back, it is built at once:
   without that, a reader returning to a place below the explorer saw the
   wrong part of the page until it was built. The transcript viewer

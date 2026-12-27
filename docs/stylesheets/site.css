@@ -257,37 +257,32 @@ a {
 
 /* --------------------------------------------------------------------------
    Page transitions
-   Moving between pages cross-fades, and a post's cover grows out of its
-   thumbnail: includes/cards.html and overrides/main.html give the two the
-   same view-transition-name. This is CSS only. A browser without
-   cross-document view transitions loads the next page as it always did.
+   Moving between pages is one short cross-fade of the whole page, and
+   nothing in it travels. Give no element a view-transition-name: the browser
+   flies a named element from where the old page had it to where the new one
+   does, which is how covers once slid across the screen. This is CSS only.
+   A browser without cross-document view transitions loads the next page as
+   it always did.
    -------------------------------------------------------------------------- */
 
 @view-transition {
   navigation: auto;
 }
 
-::view-transition-group(*) {
-  animation-duration: 0.32s;
-  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
+/* The group is timed with the fade so that the page takes clicks again the
+   moment the fade ends. */
+::view-transition-group(root),
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 0.2s;
 }
 
-/* Suppress per-element transitions and named-element snapshots during a theme
-   flip so the root view transition cross-fades cleanly in a single pass. */
+/* Suppress per-element transitions during a theme flip so the view
+   transition cross-fades cleanly in a single pass. */
 :root[data-theme-switching] *,
 :root[data-theme-switching] *::before,
 :root[data-theme-switching] *::after {
   transition: none !important;
-}
-
-:root[data-theme-switching] .site-header,
-:root[data-theme-switching] [style*="view-transition-name"] {
-  view-transition-name: none !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -302,8 +297,6 @@ a {
   background: color-mix(in srgb, var(--bg) 84%, transparent);
   -webkit-backdrop-filter: saturate(1.5) blur(14px);
   backdrop-filter: saturate(1.5) blur(14px);
-  /* Its own layer in a page transition, so a cover never slides over it. */
-  view-transition-name: site-header;
 }
 
 .site-header__inner {
@@ -2157,6 +2150,14 @@ a[target="_blank"]:hover .arrow {
   letter-spacing: 0.08em;
 }
 
+/* Beside the picture, the title is within a few pixels of fitting on one
+   line: it did in the stand-in font and not in Newsreader, so it re-wrapped
+   and the block jumped when the font arrived. This keeps it on two lines in
+   both. Widen it if the title gets longer. */
+.not-found h1 {
+  max-width: 8em;
+}
+
 .not-found h1 + p {
   margin-top: 1.25rem;
   font-size: 1.125rem;
@@ -2239,6 +2240,10 @@ a[target="_blank"]:hover .arrow {
 
   .not-found {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .not-found h1 {
+    max-width: none;
   }
 
   .year {

@@ -192,7 +192,7 @@ def load_posts(categories: list[str] | None = None) -> list[dict[str, Any]]:
 
     Pass the configured ``categories`` to reject posts filed under anything
     else. Each post carries the fields the card macros expect from a feed
-    entry, plus ``slug``, ``canonical``, ``coauthors``, ``cover``, and ``path``.
+    entry, plus ``canonical``, ``coauthors``, ``cover``, and ``path``.
     """
     posts = []
     for path in sorted(WRITING.glob("*.md")):
@@ -220,7 +220,6 @@ def load_posts(categories: list[str] | None = None) -> list[dict[str, Any]]:
             "category": category,
             "category_slug": slugify(category),
             "url": f"writing/{path.stem}/",
-            "slug": path.stem,
             "external": False,
             "source": str(meta.get("source") or ""),
             "canonical": str(meta.get("canonical") or ""),
