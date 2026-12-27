@@ -1,8 +1,8 @@
 # johnnygreco.dev
 
 Johnny Greco's personal website, built with [Zensical](https://zensical.org/).
-It is laid out like a small research publication: a short introduction, the
-newest piece featured at the top, and the rest in a grid of 8-bit thumbnails.
+The homepage introduces Johnny beside a short list of recent activity, then
+shows three pieces under Selected Writing with their 8-bit covers.
 Everything written lives under Writing, whether the post is hosted here or
 links to the site that published it.
 

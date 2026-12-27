@@ -121,7 +121,7 @@
   --raise: #f4f4f7;
   --ink: #1a1922;
   --text: #42414c;
-  --muted: #72717e;
+  --muted: #6f6e7b;
   --line: #e7e6ec;
   --accent: #5a48cc;
   --tint: #edeafc;
@@ -317,11 +317,14 @@ a {
    than the picture, to give a finger something to land on. The focus ring is
    drawn inside that padding, clear of the header's edges. */
 .brand {
+  --u: 3px;
   display: inline-flex;
+  position: relative;
   margin: 0 auto 0 -0.625rem;
   padding: 0.75rem 0.625rem;
   align-items: center;
   border-radius: 0.5rem;
+  isolation: isolate;
 }
 
 .brand:focus-visible {
@@ -339,7 +342,46 @@ a {
 }
 
 .brand:hover .brand__mark {
-  transform: translateY(-0.125rem);
+  transform: translateY(-4px);
+}
+
+/* Under the pointer the saucer lifts and a beam shoots out from under it,
+   down to the header's bottom edge. The beam is pixel art like the saucer,
+   on the same grid: `--u` is one square of it. Each of its six rows is a
+   background layer, in the blue of the dome's glass with a paler core,
+   fading towards a dithered last row. It is drawn behind the saucer and
+   uncovered a row at a time, so six small repaints make up the whole effect,
+   and nothing runs while the pointer is elsewhere. */
+.brand::before {
+  --beam: 80 180 240;
+  --core: 164 232 243;
+  position: absolute;
+  z-index: -1;
+  top: calc(0.75rem + 12 * var(--u) - 4px);
+  left: calc(0.625rem + 4 * var(--u));
+  width: calc(14 * var(--u));
+  height: calc(6 * var(--u));
+  background:
+    linear-gradient(rgb(var(--core) / 0.95) 0 0) 50% 0 / calc(2 * var(--u)) calc(2 * var(--u)),
+    linear-gradient(rgb(var(--core) / 0.7) 0 0) 50% calc(2 * var(--u)) / calc(4 * var(--u)) calc(2 * var(--u)),
+    linear-gradient(rgb(var(--beam) / 0.95) 0 0) 50% 0 / calc(6 * var(--u)) var(--u),
+    linear-gradient(rgb(var(--beam) / 0.82) 0 0) 50% var(--u) / calc(8 * var(--u)) var(--u),
+    linear-gradient(rgb(var(--beam) / 0.68) 0 0) 50% calc(2 * var(--u)) / calc(8 * var(--u)) var(--u),
+    linear-gradient(rgb(var(--beam) / 0.54) 0 0) 50% calc(3 * var(--u)) / calc(10 * var(--u)) var(--u),
+    linear-gradient(rgb(var(--beam) / 0.4) 0 0) 50% calc(4 * var(--u)) / calc(12 * var(--u)) var(--u),
+    repeating-linear-gradient(90deg, rgb(var(--beam) / 0.4) 0 var(--u), transparent 0 calc(2 * var(--u)))
+      50% calc(5 * var(--u)) / calc(14 * var(--u)) var(--u);
+  background-repeat: no-repeat;
+  clip-path: inset(0 0 100% 0);
+  content: "";
+  pointer-events: none;
+  transition: clip-path 0.12s steps(6);
+}
+
+/* The wait lets the saucer rise clear before the beam comes out. */
+.brand:hover::before {
+  clip-path: inset(0);
+  transition: clip-path 0.18s steps(6) 0.08s;
 }
 
 .site-nav {
@@ -816,12 +858,35 @@ a[target="_blank"]:hover .arrow {
    Homepage intro
    -------------------------------------------------------------------------- */
 
+/* The homepage: the intro and a short Recent activity list side by side,
+   then Selected Writing across the full width. The two columns are the ones
+   the featured post on the Writing page uses. */
+.intro,
+.feature {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  column-gap: clamp(1.5rem, 4.5vw, 4rem);
+}
+
+.intro {
+  --avatar: clamp(4rem, 3.2rem + 3.4vw, 5.5rem);
+  padding-top: clamp(2.5rem, 5vw, 4rem);
+  row-gap: clamp(2.5rem, 4.5vw, 3.5rem);
+}
+
+.picks {
+  grid-column: 1 / -1;
+}
+
+/* The two halves of the intro end level. Where Recent activity is the
+   taller one, the profile links move down to its last line. */
 .hero {
-  padding-block: clamp(3rem, 7vw, 5.5rem) clamp(2.25rem, 4.5vw, 3.375rem);
+  display: flex;
+  flex-direction: column;
 }
 
 /* The header carries no name, so the photo and the name here say whose site
-   this is. */
+   this is. The name is the page's title. */
 .hero__who {
   display: flex;
   align-items: center;
@@ -834,26 +899,17 @@ a[target="_blank"]:hover .arrow {
 }
 
 .hero__avatar {
-  width: clamp(4rem, 3.2rem + 3.4vw, 5.5rem);
-  height: clamp(4rem, 3.2rem + 3.4vw, 5.5rem);
+  width: var(--avatar);
+  height: var(--avatar);
   flex: none;
   border-radius: 50%;
-}
-
-/* The title uses the same display face as the page and post titles. */
-.hero__title {
-  margin-top: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
-  color: var(--ink);
-  font: 400 clamp(1.875rem, 1.3rem + 2.6vw, 3.5rem) / 1.1 var(--serif);
-  letter-spacing: -0.022em;
-  text-wrap: balance;
 }
 
 /* The two halves are flex items, so a narrow screen breaks the line between
    them and never inside "@ NVIDIA". */
 .hero__role {
   display: flex;
-  margin-top: clamp(0.875rem, 0.7rem + 0.7vw, 1.25rem);
+  margin-top: clamp(1.125rem, 0.9rem + 0.9vw, 1.625rem);
   flex-wrap: wrap;
   align-items: center;
   gap: 0.2em 0.4em;
@@ -884,10 +940,18 @@ a[target="_blank"]:hover .arrow {
   fill: #76b900;
 }
 
+.hero__bio.prose {
+  max-width: 60ch;
+  margin-top: 1rem;
+  font-size: clamp(0.9375rem, 0.875rem + 0.25vw, 1.0625rem);
+  line-height: 1.55;
+  text-wrap: balance;
+}
+
 .hero__links {
   display: flex;
-  margin-top: clamp(1.75rem, 3vw, 2.25rem);
-  padding: 0;
+  margin: auto 0 0;
+  padding: 1.5rem 0 0;
   flex-wrap: wrap;
   gap: 0.5rem 0.625rem;
   list-style: none;
@@ -916,16 +980,15 @@ a[target="_blank"]:hover .arrow {
    -------------------------------------------------------------------------- */
 
 .feature {
-  display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   align-items: center;
-  gap: clamp(1.5rem, 4.5vw, 4rem);
+  row-gap: clamp(1.5rem, 4.5vw, 4rem);
   text-decoration: none;
 }
 
 .feature__media,
 .card__media,
-.row__media {
+.row__media,
+.brief__media {
   position: relative;
   overflow: hidden;
   border-radius: var(--radius);
@@ -935,7 +998,8 @@ a[target="_blank"]:hover .arrow {
 /* A hairline so covers close to the page colour keep a defined edge. */
 .feature__media::after,
 .card__media::after,
-.row__media::after {
+.row__media::after,
+.brief__media::after {
   position: absolute;
   inset: 0;
   border-radius: inherit;
@@ -946,7 +1010,8 @@ a[target="_blank"]:hover .arrow {
 
 .feature__media img,
 .card__media img,
-.row__media img {
+.row__media img,
+.brief__media img {
   width: 100%;
   aspect-ratio: 16 / 10;
   object-fit: cover;
@@ -955,13 +1020,15 @@ a[target="_blank"]:hover .arrow {
 
 .feature:hover img,
 .card:hover img,
-.row:hover img {
+.row:hover img,
+.brief:hover img {
   transform: scale(1.03);
 }
 
 .feature__title,
 .card__title,
-.row__title {
+.row__title,
+.brief__title {
   color: var(--ink);
   font-family: var(--serif);
   text-decoration: underline;
@@ -973,7 +1040,8 @@ a[target="_blank"]:hover .arrow {
 
 .feature:hover .feature__title,
 .card:hover .card__title,
-.row:hover .row__title {
+.row:hover .row__title,
+.brief:hover .brief__title {
   text-decoration-color: currentColor;
 }
 
@@ -1001,7 +1069,8 @@ a[target="_blank"]:hover .arrow {
 
 /* Titles break into even lines, and text avoids a last line of one word. */
 .card__title,
-.row__title {
+.row__title,
+.brief__title {
   text-wrap: balance;
 }
 
@@ -1036,8 +1105,21 @@ a[target="_blank"]:hover .arrow {
   text-decoration: none;
 }
 
+/* Selected Writing on the homepage: the page's large covers. However many
+   pieces are chosen, they share one row. */
+.grid--selected {
+  grid-template-columns: none;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+}
+
+.grid--selected .card__title {
+  font-size: clamp(1.0625rem, 0.55rem + 1.55vw, 1.4375rem);
+}
+
 .card .meta {
   margin-top: 1.125rem;
+  overflow-wrap: anywhere;
 }
 
 .card__title {
@@ -1057,6 +1139,73 @@ a[target="_blank"]:hover .arrow {
 .card .more {
   margin-top: auto;
   padding-top: 1rem;
+}
+
+/* --------------------------------------------------------------------------
+   Recent activity
+   A short list beside the intro. Its covers are small, a quarter the width
+   of those under Selected Writing, which stay what the page shows off. The
+   label lines up with Johnny's name, and the rows share out the height of
+   the intro.
+   -------------------------------------------------------------------------- */
+
+/* 0.715rem is from the top of the heading row to the middle of its label,
+   which puts that middle on the middle of the photo. */
+.rail {
+  display: flex;
+  padding-top: calc(var(--avatar) / 2 - 0.715rem);
+  flex-direction: column;
+}
+
+.rail .section__head {
+  margin-bottom: 1rem;
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* The rows grow two parts to the last row's one, and the last row sits at
+   the bottom of its share. That leaves the same gap on both sides of every
+   rule and brings the last cover level with the profile links. */
+.rail__list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+/* The covers are 96 pixels wide, the width of their canvas, so every square
+   of the pixel art stays sharp. */
+.brief {
+  display: grid;
+  padding-block: 0.625rem;
+  flex: 2 0 auto;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  column-gap: 1.125rem;
+  border-top: 1px solid var(--line);
+  text-decoration: none;
+}
+
+.brief:last-child {
+  padding-bottom: 0;
+  flex-grow: 1;
+  align-content: end;
+}
+
+.brief__media {
+  border-radius: 0.375rem;
+}
+
+.brief:last-child .brief__media {
+  align-self: end;
+}
+
+.brief__title {
+  margin-top: 0.25rem;
+  font-size: 1.125rem;
+  font-weight: 450;
+  letter-spacing: -0.01em;
+  line-height: 1.22;
 }
 
 /* --------------------------------------------------------------------------
@@ -1264,12 +1413,18 @@ a[target="_blank"]:hover .arrow {
   line-height: 1.5;
 }
 
+/* Keep the header compact when the post has a cover. */
+.article:has(> .article__cover) {
+  padding-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.article:has(> .article__cover) .article__back {
+  margin-bottom: 1.25rem;
+}
+
 .article__cover {
-  width: calc(100% + 2 * var(--bleed));
-  max-width: none;
-  margin: clamp(2rem, 4vw, 3rem) calc(-1 * var(--bleed)) 0;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
+  width: 100%;
+  margin-top: 1.5rem;
   border-radius: var(--radius);
 }
 
@@ -1329,6 +1484,10 @@ a[target="_blank"]:hover .arrow {
 .article__body {
   position: relative;
   margin-top: clamp(2rem, 4vw, 3rem);
+}
+
+.article__cover + .article__body {
+  margin-top: 1.5rem;
 }
 
 /* The outline sits in the margin beside a post, on screens with room for it. */
@@ -1464,6 +1623,21 @@ a[target="_blank"]:hover .arrow {
   justify-content: space-between;
   gap: 0.75rem 1.5rem;
   border-top: 1px solid var(--line);
+}
+
+.follow {
+  display: flex;
+  flex-basis: 100%;
+  gap: 0.75rem;
+  padding-bottom: 1rem;
+}
+
+.follow .prose {
+  font-size: 0.9375rem;
+}
+
+.follow p + p {
+  margin-top: 0.25rem;
 }
 
 /* Up to three other posts, as rows from the archive without the last column. */
@@ -2011,12 +2185,41 @@ a[target="_blank"]:hover .arrow {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .grid--selected {
+    grid-template-columns: none;
+  }
+
   .row {
     grid-template-columns: 9rem minmax(0, 1fr);
   }
 
   .row .more {
     display: none;
+  }
+
+  /* One column: the intro, Selected Writing, then Recent activity, which
+     comes second in the markup. */
+  .intro {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rail {
+    padding-top: 0;
+    order: 1;
+  }
+
+  .rail .section__head {
+    margin-bottom: 0.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .brief:first-child {
+    border-top: 0;
+  }
+
+  .brief:last-child .brief__media {
+    align-self: center;
   }
 }
 
@@ -2102,6 +2305,22 @@ a[target="_blank"]:hover .arrow {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .grid--selected {
+    grid-auto-flow: row;
+  }
+
+  .grid--selected .card__title {
+    font-size: 1.375rem;
+  }
+
+  .hero__links {
+    column-gap: 0.375rem;
+  }
+
+  .hero__links a {
+    padding-inline: 0.55rem;
+  }
+
   .prose table {
     display: block;
     overflow-x: auto;
@@ -2127,6 +2346,10 @@ a[target="_blank"]:hover .arrow {
 }
 
 @media (max-width: 23rem) {
+  .brand {
+    --u: 2px;
+  }
+
   .brand__mark {
     width: 44px;
     height: 24px;
@@ -2143,6 +2366,7 @@ a[target="_blank"]:hover .arrow {
   .feature:hover img,
   .card:hover img,
   .row:hover img,
+  .brief:hover img,
   .brand:hover .brand__mark {
     transform: none;
   }
@@ -2203,7 +2427,6 @@ a[target="_blank"]:hover .arrow {
     padding-top: 0;
   }
 
-  .article__cover,
   .prose figure.wide {
     width: 100%;
     margin-inline: 0;

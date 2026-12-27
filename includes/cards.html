@@ -15,15 +15,15 @@
   A self-hosted post links to its page here, and anything else opens the site
   it lives on in a new tab, named on the card's last line.
 
-  Thumbnails load lazily, except the featured one. `project` and `row` take
+  The homepage's covers and the featured one load eagerly. `project` and `row` take
   `eager=true` for the few at the top of a page, which are on screen at once.
 
   Search: the build indexes a page by its headings that have an id. A link's
   row on the Activity page and a project's card have one (the `anchor` filter
   from tools/feed.py), so each is an entry that search can find and lead to.
   A post is found through its own page, so its row is left out with
-  `data-search-exclude`, as are `feature` and `card`, which list the same
-  things again on the homepage and the Writing page.
+  `data-search-exclude`, as are `feature`, `selected`, `brief`, and `card`,
+  which list the same things again on the homepage and the Writing page.
 
   The indexer (Zensical 0.0.53) stops skipping at the first closing tag with
   the same name as the marked element. So mark an element that has none of
@@ -82,6 +82,28 @@ Read the post <span class="arrow" aria-hidden="true">→</span>
 <h{{ heading_level }} class="feature__title">{{ item.title | e }}</h{{ heading_level }}>
 <p class="feature__text">{{ item.description | e }}</p>
 <p class="more">{{ destination(item) }}</p>
+</div>
+</a>
+{%- endmacro -%}
+
+{#- One of the pieces the homepage shows large under Selected Writing: a
+    cover, a date, and a title. -#}
+{%- macro selected(item, root="") -%}
+<a class="card" href="{{ href(item, root) }}"{{ target(item) }}{% if item.external %} title="{{ item.source | e }}"{% endif %} data-search-exclude>
+<div class="card__media"{{ morph(item) }}><img src="{{ image(item, root) }}" alt="" width="1536" height="960" decoding="async"></div>
+<p class="meta"><time datetime="{{ item.iso }}">{{ short_date(item.date) }}</time></p>
+<h3 class="card__title">{{ item.title | e }}{% if item.external %}&nbsp;<span class="arrow" aria-hidden="true">↗</span>{% endif %}</h3>
+</a>
+{%- endmacro -%}
+
+{#- A line of the homepage's Recent activity list: a small cover, a date, and
+    a title. -#}
+{%- macro brief(item, root="") -%}
+<a class="brief" href="{{ href(item, root) }}"{{ target(item) }}{% if item.external %} title="{{ item.source | e }}"{% endif %} data-search-exclude>
+<div class="brief__media"{{ morph(item) }}><img src="{{ image(item, root) }}" alt="" width="1536" height="960" decoding="async"></div>
+<div class="brief__body">
+<p class="meta"><time datetime="{{ item.iso }}">{{ short_date(item.date) }}</time></p>
+<h3 class="brief__title">{{ item.title | e }}{% if item.external %}&nbsp;<span class="arrow" aria-hidden="true">↗</span>{% endif %}</h3>
 </div>
 </a>
 {%- endmacro -%}

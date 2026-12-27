@@ -73,9 +73,12 @@ self-hosted; without one it is a link. When both exist (the entry's `url` is the
 post's `canonical`), the post is listed and the entry is ignored, so hosting a
 linked piece means adding the file and un-hosting it means deleting the file.
 
-The homepage features the newest item in the feed and shows the next six. The
-Writing page shows every post plus every entry whose `kind` is `Writing`, with
-a category filter. The Activity page lists everything by year.
+The homepage lists each piece once. Selected Writing shows the pieces named
+in `selected_writing` in `zensical.toml`, newest first, as large cards.
+Recent activity, beside the intro, lists the three newest items in the feed
+that Selected Writing does not already show. The Writing page shows every
+post plus every entry whose `kind` is `Writing`, with a category filter. The
+Activity page lists everything by year.
 
 A post needs `title`, `description`, `date`, and `category`. A `Writing` entry
 in the feed needs a `category` too. The category must be one of
@@ -240,19 +243,93 @@ Pages workflow or deploy the site without explicit approval from Johnny.
 ## Design intent
 
 The site should read like a small research lab's publication: a short statement
-of who Johnny is, then the work. The newest entry is featured large, and the
-rest follow as a grid of thumbnails. Titles are set in Newsreader and everything
-else in Inter.
+of who Johnny is, then the work. On the Writing page the newest entry is
+featured large and the rest follow as a grid of thumbnails. The homepage
+gives its covers to Selected Writing instead (see below). Titles are set in
+Newsreader and everything else in Inter.
 
-The homepage intro pairs the title "AI research scientist and builder" with
-the role "Head of OpenShell Research @ NVIDIA". Johnny asked to remove the
-subtitle. The title uses Newsreader at the site's display size. The role uses
-Inter at reading size with NVIDIA's mark before the company's name. A narrow
-screen breaks the line before the "@".
+The homepage intro is his photo and name, the role "Head of OpenShell
+Research @ NVIDIA" under them, then a three-sentence bio and the profile
+links. His name is the page's `h1`. Until December 27, 2026 a large title
+stood between the name and the role: "Building and securing AI agents",
+from a brief he supplied that day. Later that day he asked to "try removing
+the big title" so that the role is right below the photo and the bio below
+that. The line is still the `tagline` in `zensical.toml`, which the browser
+title and the footer show; he has not said whether to keep it there. The
+same day he
+asked for the bio to be "more like a mini bio" that says directly what his
+research has focused on: agent security first, then synthetic data and
+adversarial machine learning, with astrophysics mentioned. He asked for no
+ArtPop, no years of experience, and no "I came to AI from" opening. He
+turned down a draft that ended "and how to build sandboxes that hold": the
+bio "needs to be written in a down-to-earth, human tone and style". So write
+it the way he would say it aloud, in plain words, with no slogans or neat
+turns of phrase. He also turned down a bio that began "These days I lead the
+OpenShell Research team" (an opening he had suggested) and asked for "a
+totally different approach". Replacing the title and the role with one long
+first-person sentence at the title's size was tried that day and rejected:
+"i really don't like that long intro as giant text". So keep the bio at
+reading size. He also found a bio that described the team's experiments
+"too specific about the last couple blogs i have written": it should be
+"more general like Carlini's about" (Nicholas Carlini's site opens "I am a
+researcher working at the intersection of machine learning and computer
+security."). The bio now in `docs/index.md` follows that model, and most of
+it is his own wording: "I'm an applied research scientist...", "Previously
+my research focused on...", and "In a past life, I was an astrophysicist
+searching for and simulating the most diffuse galaxies in the universe."
+Only "working on building and securing AI agents", which ends the first
+sentence, is an agent's, taken from the old title. He chose
+the link order GitHub, Google Scholar, LinkedIn, X. The role uses Inter at
+reading size with NVIDIA's mark before the company's name. A narrow screen
+breaks the line before the "@".
 
-The words are in `docs/index.md`. The title is repeated as `tagline` in
-`zensical.toml`, which the homepage's browser title and the footer show, and
-both lines are summarised in the `description` of `docs/index.md` and in
+Selected Writing is his heading (he preferred it to "Selected research"),
+and its order is his: he asked to "reverse the order" so that the newest
+comes first. He questioned whether its pieces needed subtitles, so each is a
+cover, a date, and a title.
+
+The homepage's layout has been through three arrangements, all on December
+27, 2026, and what he said about each is the guide for the next change:
+
+1. Selected Writing as a row of cards between the intro and Recent activity,
+   which showed the newest item large above six more cards. He said the
+   section "just feels injected", suggested smaller thumbnails, and asked to
+   "make it cohesive and have a great use of space".
+2. Selected Writing as three small rows beside the intro, and Recent
+   activity below with the newest item still large. He then said the page
+   "feels out of balance": "Look how big the first 'recent activity' image
+   is and how small the 'select writing' thumbnails are. Make this more
+   clearly a home page that directs focus better".
+3. Now: the two have changed places. An agent chose this arrangement in
+   answer to that. Recent activity was first a list of text only; he then
+   asked "what do you think about adding thumbnails to the recent
+   activity?", and small covers were added. He has not otherwise commented
+   on the arrangement.
+
+How it works now:
+
+- On a wide screen the intro and Recent activity stand side by side
+  (`.intro` in `docs/stylesheets/site.css`, the same two columns as the
+  Writing page's featured post). Recent activity is three rows: a small
+  cover, a date, and a title. Its label is level with his name and its last
+  cover with the profile links; whichever side is shorter stretches
+  (`.hero` is a column whose links take its spare space, and the rows of
+  `.rail__list` share theirs).
+- Selected Writing runs across the full width under them as large cards, so
+  the pieces he chose are what a visitor looks at first. Its covers are
+  about four times as wide as those in Recent activity, which are 96 pixels,
+  the width of the covers' canvas, so their squares stay sharp. Keep that
+  difference: it is what tells the two lists apart.
+- No piece is listed twice: Recent activity leaves out what Selected Writing
+  shows. The brief had allowed a piece in both places; that repetition is
+  part of what made the first arrangement read as a copy of the grid.
+- Below 62rem the page is one column in the order intro, Selected Writing,
+  Recent activity. Recent activity comes second in the markup, so CSS
+  `order` moves it down. Selected Writing stays three abreast down to 36rem.
+
+The role and the bio are in `docs/index.md`. `tagline` in `zensical.toml`
+is what the homepage's browser title and the footer show, and it and the
+role are summarised in the `description` of `docs/index.md` and in
 `site_description`: change them together.
 
 NVIDIA's mark is the path from Simple Icons 16.41.0, written into
@@ -282,6 +359,20 @@ the script instead of editing the SVG. The header shows it at a whole multiple
 of its 22 by 12 grid (66 by 36 pixels, and 44 by 24 on the narrowest phones)
 so that every square of it stays sharp.
 
+Under the pointer the saucer lifts and a beam shoots out from under it, down
+to the header's bottom edge. Johnny asked for that on December 27, 2026: "a
+hover effect where when you hover a beam shoots out from under it", adding
+"make sure it is efficient and everything must run smoothly". The beam is
+not in the sprite. It is `.brand::before` in `docs/stylesheets/site.css`:
+six rows of background layers on the saucer's grid (`--u` is one square),
+uncovered a row at a time by a stepped `clip-path` transition. Its colours
+are the palette's `sky` with an `ice` core, written as numbers, so change
+them if `PALETTE` changes. The colour is an agent's choice: gold, lime, ice,
+and lilac were also tried, and sky was the one that showed clearly on both
+the light and the dark header. The saucer lifts four pixels so that the six
+rows end exactly on the header's edge: change the two together. The beam
+shows on hover only. On keyboard focus it would cross the focus ring.
+
 The browser-tab icon is the same saucer. Johnny asked for that in December
 2026: "make sure the icon that appears on the tab of my website is our ufo +
 alien icon". Until then it was the mascot's head. A tab shows an icon 16
@@ -300,7 +391,8 @@ number in all three links when the icon changes.
 
 Do not carry the pixel treatment further into the interface (no pixel fonts,
 borders, or animations): the contrast between crisp typography and pixel art
-is the point.
+is the point. The saucer's beam, described above, is not an exception to
+that: it is part of the mark, and he asked for it.
 
 Projects stay on the dedicated Projects page rather than the homepage. Avoid
 reintroducing the earlier terminal aesthetic or a client runtime. Every page
@@ -345,8 +437,9 @@ The index has one entry for each page and one for each heading that has an
   `check_anchors` fails the build when two items on a page would share an id,
   or one would take an id the page already uses.
 - So that nothing is found twice, every other listing of an item carries
-  `data-search-exclude`: the featured item and the cards on the homepage and
-  the Writing page, and a post's row on the Activity page.
+  `data-search-exclude`: the cards and the Recent activity rows on the
+  homepage, the featured item and the cards on the Writing page, and a
+  post's row on the Activity page.
 - Headings that only label a listing ("Recent activity", "Earlier", the years) are
   marked `data-search-exclude`, which drops their whole section.
 
@@ -370,8 +463,8 @@ changing templates or styles.
 - `assets/search.js` (14 KB, 5 KB compressed) is deferred, and the index
   (54 KB, 17 KB compressed) is not fetched until search is opened.
 - The featured image and a post's cover load with `fetchpriority="high"`.
-  Other thumbnails are lazy, except the first three project cards and archive
-  rows (`eager` in `includes/cards.html`).
+  Other thumbnails are lazy, except the homepage's six covers and the first
+  three project cards and archive rows (`eager` in `includes/cards.html`).
 - The theme script is in the head, before the stylesheet, and sets
   `data-theme` before first paint. Without script the toggle stays hidden.
 - `site.css` declares stand-in fonts (`Inter Fallback`, `Newsreader Fallback`):
@@ -383,7 +476,9 @@ changing templates or styles.
   `view-transition-name: cover-<post file name>`, written by
   `includes/cards.html` (from `slug` in `tools/feed.py`) and by
   `overrides/main.html`. A name must be unique on a page, so a page should not
-  list the same post twice. Reduced motion turns the transitions off.
+  list the same post's cover twice. The homepage does not, because Recent
+  activity leaves out what Selected Writing shows. Reduced motion turns the
+  transitions off.
 - A post's outline marks the section being read (CSS `scroll-target-group`,
   where supported) and folds into a disclosure on screens too narrow for the
   margin. The end of a post lists up to three other posts. `overrides/main.html`
@@ -391,6 +486,12 @@ changing templates or styles.
   (`page.ancestors[0].children`), not from `tools/feed.py`, so it holds
   self-hosted posts only.
 - Posts print without the site chrome (the print rules end `site.css`).
+- The saucer's beam costs six small repaints on the way out and six on the
+  way back. No animation runs before the pointer arrives, while it stays, or
+  after it leaves. With the processor slowed six times, no frame took longer
+  than 16.8 ms while the beam fired and retracted, on the homepage and on
+  the confinement post (headless Chromium, December 2026). Do not give it a
+  looping animation: that would run for as long as the pointer rests there.
 
 Johnny asked in December 2026 for the site to run "buttery smooth", with no
 bumpiness or lag in scrolling and clicking. Gemini 4 Neon made the changes

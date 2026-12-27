@@ -2,13 +2,14 @@
 
 Zensical's macros extension loads this module (``module_name`` in
 ``zensical.toml``) and calls ``define_env`` while rendering each page. That
-gives every Markdown page four variables:
+gives every Markdown page these variables:
 
     posts       Self-hosted posts, newest first. Each one is a Markdown file
                 in ``docs/writing/``, described by its own front matter.
     writing     Everything written, newest first: the posts plus the
                 ``kind: Writing`` entries in ``data/activity.yml``, which link
                 to pieces hosted on other sites.
+    selected    Writing chosen for the homepage, newest first.
     activity    The whole feed, newest first: ``writing`` plus the project
                 announcements in ``data/activity.yml``.
     categories  The writing categories in use, in the order they are listed
@@ -282,7 +283,8 @@ def load_feed(posts: list[dict[str, Any]], categories: list[str] | None = None) 
 
 def define_env(env: Any) -> None:
     """Entry point for zensical.extensions.macros."""
-    configured = (env.conf.get("extra") or {}).get("writing_categories") or []
+    extra = env.conf.get("extra") or {}
+    configured = extra.get("writing_categories") or []
     for name in configured:
         if not isinstance(name, str) or not CATEGORY_NAME.fullmatch(name):
             raise ContentError(f"zensical.toml: category {name!r} may only contain letters, digits, and spaces")
@@ -294,8 +296,18 @@ def define_env(env: Any) -> None:
     check_anchors(load_project_names(), "data/projects.yml")
     env.filter(anchor)
     writing = [item for item in activity if item["kind"] == "Writing"]
+    # A link can become a local post without changing the homepage selection.
+    by_url = {item["url"].rstrip("/"): item for item in writing}
+    by_url.update({post["canonical"].rstrip("/"): post for post in posts if post["canonical"]})
+    selected = []
+    for url in extra.get("selected_writing", []):
+        if not isinstance(url, str) or url.rstrip("/") not in by_url:
+            raise ContentError(f"zensical.toml: selected_writing refers to unknown writing {url!r}")
+        selected.append(by_url[url.rstrip("/")])
+
     used = {item["category"] for item in writing}
     env.variables["posts"] = posts
     env.variables["writing"] = writing
+    env.variables["selected"] = newest_first(selected)
     env.variables["activity"] = activity
     env.variables["categories"] = [{"name": name, "slug": slugify(name)} for name in configured if name in used]

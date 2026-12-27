@@ -30,9 +30,22 @@ link to the site that published it, and `tools/feed.py` merges the two by date:
 
 | Page | Shows |
 | --- | --- |
-| Homepage | The newest item from either source, featured, then the next six. |
+| Homepage | A short bio beside Recent activity, a list of the three newest items, then Selected Writing as three large cards. |
 | Writing | All writing: the newest featured, the rest in a grid, a category filter. |
 | Activity | Everything, including project announcements, grouped by year. |
+
+To change Selected Writing, edit `selected_writing` in `zensical.toml`. List
+each local path (such as `writing/leak-inside-the-sandbox/`) or external URL.
+The build reads titles, dates, and thumbnails from the Writing feed and fails
+if a selection cannot be found. Selected Writing and Recent activity both
+show the newest item first, whatever order the list is written in.
+
+Each piece appears once on the homepage. Recent activity lists the three
+newest items that Selected Writing does not show, so selecting a piece moves
+it out of that list. Selected Writing has the page's large covers, and its
+cards share one row however many are chosen (`.grid--selected` in
+`docs/stylesheets/site.css`), so three or four read best. On a narrow screen
+the page is one column: the intro, Selected Writing, then Recent activity.
 
 ### Choosing which pieces are self-hosted
 
@@ -419,15 +432,16 @@ flag and the chosen category filter. The two `theme-color` tags in
 theme toggle reads them, so change them along with `--bg`.
 
 The header and footer links are written in `overrides/main.html`. Profile links
-in the homepage intro and the footer come from `[[project.extra.social]]` in
-`zensical.toml`. The intro's title and role are written in
-`docs/index.md`. The title is repeated as `tagline` in `zensical.toml`, which
-the homepage's browser title and the footer use, and the page's `description`
-and `site_description` summarise both. The profile image and the
+in the homepage intro, footer, and article follow block come from
+`[[project.extra.social]]` in `zensical.toml`. The browser title and the
+footer share `tagline`. The role and the bio are in `docs/index.md`. Keep the
+homepage `description` and `site_description` in sync with both. The profile image and the
 self-hosted Inter and Newsreader fonts live in `docs/assets/`. The flying saucer in the header, with an alien
 in its dome, links home. It is `docs/assets/ufo.svg`, which `tools/covers.py`
 writes from the `UFO` sprite; edit the sprite and rerun the script to change
-it. The same run writes
+it. The beam that shoots out from under it when the pointer is over it is
+not part of that picture: it is drawn in CSS (`.brand::before` in
+`docs/stylesheets/site.css`). The same run writes
 the browser-tab icon from the `UFO_ICON` sprite, which is the same saucer
 drawn 16 squares wide, the size a tab shows it at: `docs/favicon.svg`, and
 `docs/favicon.ico` for browsers that do not take an SVG icon. It also writes

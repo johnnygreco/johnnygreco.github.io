@@ -84,6 +84,9 @@
   {%- endfor -%}
 {%- endif -%}
 {%- set more = (others.items | sort(attribute="key", reverse=true))[:3] -%}
+{%- macro profile(item) -%}
+  <a href="{{ item.link }}"{% if item.label %} aria-label="{{ item.label }}"{% endif %}{% if item.link is startingwith("http") %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.name }}</a>
+{%- endmacro -%}
 <!doctype html>
 <html lang="{{ config.theme.language or 'en' }}">
   <head>
@@ -277,6 +280,20 @@
             </div>
             {% if is_post %}
               <footer class="article__foot">
+                {% if not parent and not meta.author %}
+                  <aside class="follow" aria-label="About {{ config.site_author }}">
+                    <img class="byline__avatar" src="{{ root }}assets/me-160.jpg" alt="" width="160" height="160" loading="lazy">
+                    <div class="prose">
+                      <p class="byline__name">{{ config.site_author }}</p>
+                      <p>I lead OpenShell Research at NVIDIA, where I study AI agents and how to secure them.
+                        Follow my work on
+                        {% for item in config.extra.social if item.name in ["X", "LinkedIn"] -%}
+                          {%- if not loop.first %} or {% endif -%}
+                          {{ profile(item) }}
+                        {%- endfor -%}.</p>
+                    </div>
+                  </aside>
+                {% endif %}
                 {% if parent -%}
                   <a class="text-link" href="{{ root }}{{ parent.url }}"><span aria-hidden="true">←</span> Back to the post</a>
                 {%- else -%}
@@ -323,7 +340,7 @@
         </nav>
         <nav class="site-footer__links" aria-label="Elsewhere">
           {% for item in config.extra.social -%}
-            <a href="{{ item.link }}"{% if item.link is startingwith("http") %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.name }}</a>
+            {{ profile(item) }}
           {%- endfor %}
         </nav>
       </div>

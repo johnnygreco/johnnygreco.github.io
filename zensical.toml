@@ -1,12 +1,12 @@
 [project]
 site_name = "Johnny Greco"
 site_url = "https://johnnygreco.dev/"
-site_description = "Johnny Greco — AI research scientist and builder. Head of OpenShell Research at NVIDIA."
+site_description = "Johnny Greco — Building and securing AI agents. Head of OpenShell Research at NVIDIA."
 site_author = "Johnny Greco"
 site_dir = "site"
 extra_css = ["stylesheets/site.css"]
-# The listings are built from these, so a change to either re-renders every page.
-watch = ["data/activity.yml", "docs/writing"]
+# Re-render the listings when their data or shared markup changes.
+watch = ["data/activity.yml", "data/projects.yml", "docs/writing", "includes/cards.html"]
 # There is no `nav` list on purpose. Zensical then finds every page itself, so
 # new posts reach the sitemap, and the header and footer links are written out
 # in overrides/main.html.
@@ -25,16 +25,27 @@ name = "GitHub"
 link = "https://github.com/johnnygreco"
 
 [[project.extra.social]]
+name = "Google Scholar"
+link = "https://scholar.google.com/citations?user=CDWpgoAAAAAJ"
+
+[[project.extra.social]]
 name = "LinkedIn"
 link = "https://linkedin.com/in/johnnygreco"
 
 [[project.extra.social]]
-name = "Google Scholar"
-link = "https://scholar.google.com/citations?user=CDWpgoAAAAAJ"
+name = "X"
+link = "https://x.com/johnnygreco"
+label = "X (@johnnygreco)"
 
 [project.extra]
 generator = false
-tagline = "AI research scientist and builder"
+tagline = "Building and securing AI agents"
+# Use a local post path or external URL. The homepage lists the newest first.
+selected_writing = [
+  "https://developer.nvidia.com/blog/where-security-fits-in-an-ai-agent-stack/",
+  "writing/leak-inside-the-sandbox/",
+  "writing/confinement-problem-part-1/",
+]
 # The categories a piece of writing can be filed under, in the order the
 # filter on the Writing page lists them. Any other category fails the build.
 writing_categories = ["Research", "Announcements", "Side Quests"]
@@ -51,7 +62,7 @@ pymdownx.superfences = {}
 pymdownx.highlight = {}
 pymdownx.details = {}
 pymdownx.tabbed = { alternate_style = true }
-# tools/feed.py supplies `posts`, `writing`, `activity`, and `categories` to every page.
+# tools/feed.py supplies `posts`, `writing`, `selected`, `activity`, and `categories` to every page.
 zensical.extensions.macros = {
   module_name = "tools/feed",
   include_yaml = ["data/projects.yml"],
