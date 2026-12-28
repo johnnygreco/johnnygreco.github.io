@@ -381,6 +381,7 @@ shared.
 
 Project details live in `data/projects.yml`. Every entry appears on the Projects
 page and needs a name, owner, description, GitHub URL, language, and image.
+The page lists them in the file's order, which is chosen by hand.
 Project covers are generated the same way as post covers and live in
 `docs/assets/projects/`. Names have to be distinct, because search leads to a
 project by an address made from its name (`/projects/#data-designer`).

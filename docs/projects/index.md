@@ -8,7 +8,7 @@ layout: wide
 
 <header class="page-head">
   <h1>Projects</h1>
-  <p>Research, open-source tools, and experiments I’ve helped build.</p>
+  <p>Research, open-source tools, and other stuff I’ve been building.</p>
 </header>
 
 <section class="section section--first" aria-label="All projects">

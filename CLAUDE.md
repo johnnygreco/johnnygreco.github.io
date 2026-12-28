@@ -431,6 +431,13 @@ borders, or animations): the contrast between crisp typography and pixel art
 is the point. The saucer's beam, described above, is not an exception to
 that: it is part of the mark, and he asked for it.
 
+The Projects page lists projects in the order of `data/projects.yml`, and
+that order is Johnny's. OpenShell Research was first and the rest ran
+alphabetically until December 28, 2026, when he asked to "move data designer
+to be the second project listed". So do not sort the file. The line under the
+page's title is his wording too, from the same day: "Research, open-source
+tools, and other stuff I've been building".
+
 Projects stay on the dedicated Projects page rather than the homepage. Avoid
 reintroducing the earlier terminal aesthetic or a client runtime. Every page
 runs two small scripts and no more: the inline theme toggle in
