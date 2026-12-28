@@ -1907,7 +1907,10 @@ def signal(c: Canvas, rng: random.Random) -> None:
                 c.hline(x, y, 8, "cream")
             text(c, x + 2, lo + 5, str(bit), "lime" if bit else "green", shadow=None)
         level = y
+    # The wire joins both ends of the bits: from the lever's side to the first
+    # bit, and from the last, which is always low, to the meter's side.
     c.rect(60, lo, 6, 2, "gold")
+    c.rect(66 + 8 * len(bits), lo, 124 - (66 + 8 * len(bits)), 2, "gold")
     for i, bit in enumerate(bits[:5]):  # and the same bits on the meter's screen
         y = floor - 18 if bit else floor - 14
         c.hline(117 + 3 * i, y, 3, "lime")
