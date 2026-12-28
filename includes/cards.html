@@ -5,25 +5,30 @@
       {% import "cards.html" as cards %}
 
   Every macro takes `root`, the relative path from the page's Markdown file
-  back to `docs/`: "" for docs/index.md and docs/activity.md, "../" for
-  docs/writing/index.md. Zensical rewrites these links for the built page.
+  back to `docs/`: "" for docs/index.md, "../" for docs/writing/index.md and
+  the other index pages. Zensical rewrites these links for the built page.
 
-  `label` picks the word shown beside the date: "kind" (Writing or Project),
-  "category" (the category a piece of writing is filed under), or none where
-  it would repeat on every card.
+  `label` picks the word shown beside the date: "kind" (the section an item
+  belongs to: Writing, Paper, or Project), "category" (the category a piece
+  of writing is filed under), or none where it would repeat on every card.
 
   A self-hosted post links to its page here, and anything else opens the site
   it lives on in a new tab, named on the card's last line.
 
-  The homepage's covers and the featured one load eagerly. `project` and `row` take
-  `eager=true` for the few at the top of a page, which are on screen at once.
+  The homepage's covers and the featured one load eagerly. `project`,
+  `paper`, and `bundle` take `eager=true` for the few at the top of a page,
+  which are on screen at once.
 
-  Search: the build indexes a page by its headings that have an id. A link's
-  row on the Activity page and a project's card have one (the `anchor` filter
-  from tools/feed.py), so each is an entry that search can find and lead to.
-  A post is found through its own page, so its row is left out with
-  `data-search-exclude`, as are `feature`, `selected`, `brief`, and `card`,
-  which list the same things again on the homepage and the Writing page.
+  Search: the build indexes a page by its headings that have an id. Each
+  thing has one place where search finds it. A post is found through its own
+  page. A link to writing elsewhere is found on the Writing page (`feature`
+  and `card`), a project on the Projects page (`project`), and a paper on the
+  Selected Papers page (`paper`, `bundle`): there its heading has an id, from
+  the `anchor` filter in tools/feed.py, and the words around it that would
+  only add noise (the date, the site's name, a count) are marked
+  `data-search-exclude`. Everything else is a second listing and is left out
+  whole: a post's card on the Writing page, and `selected` and `brief` on the
+  homepage.
 
   The indexer (Zensical 0.0.53) stops skipping at the first closing tag with
   the same name as the marked element. So mark an element that has none of
@@ -67,15 +72,31 @@ Read the post <span class="arrow" aria-hidden="true">→</span>
 {%- endif -%}
 {%- endmacro -%}
 
-{#- The large, highlighted card for the newest entry. -#}
+{#- What search may read of a card on the Writing page. A post has a page of
+    its own, so its whole card is left out. A link has no other place here:
+    its title gets an id and its description is read, and only the lines
+    around them are left out. -#}
+{%- macro whole(item) -%}
+{%- if not item.external %} data-search-exclude{% endif -%}
+{%- endmacro -%}
+
+{%- macro part(item) -%}
+{%- if item.external %} data-search-exclude{% endif -%}
+{%- endmacro -%}
+
+{%- macro found(item) -%}
+{%- if item.external %} id="{{ item.title | anchor }}"{% endif -%}
+{%- endmacro -%}
+
+{#- The large, highlighted card for the newest piece of writing. -#}
 {%- macro feature(item, root="", label="kind", flag="Latest", heading_level=2) -%}
-<a class="feature" href="{{ href(item, root) }}"{{ target(item) }}{{ category(item) }} data-search-exclude>
+<a class="feature" href="{{ href(item, root) }}"{{ target(item) }}{{ category(item) }}{{ whole(item) }}>
 <div class="feature__media"><img src="{{ image(item, root) }}" alt="" width="1536" height="960" fetchpriority="high"></div>
 <div class="feature__body">
-<p class="meta"><span class="meta__flag">{{ flag }}</span>{{ tag(item, label) }}<time datetime="{{ item.iso }}">{{ short_date(item.date) }}</time></p>
-<h{{ heading_level }} class="feature__title">{{ item.title | e }}</h{{ heading_level }}>
+<p class="meta"{{ part(item) }}><span class="meta__flag">{{ flag }}</span>{{ tag(item, label) }}<time datetime="{{ item.iso }}">{{ short_date(item.date) }}</time></p>
+<h{{ heading_level }} class="feature__title"{{ found(item) }}>{{ item.title | e }}</h{{ heading_level }}>
 <p class="feature__text">{{ item.description | e }}</p>
-<p class="more">{{ destination(item) }}</p>
+<p class="more"{{ part(item) }}>{{ destination(item) }}</p>
 </div>
 </a>
 {%- endmacro -%}
@@ -90,26 +111,26 @@ Read the post <span class="arrow" aria-hidden="true">→</span>
 </a>
 {%- endmacro -%}
 
-{#- A line of the homepage's Recent activity list: a small cover, a date, and
-    a title. -#}
+{#- A line of the homepage's Recent list: a small cover, the section the item
+    belongs to (Writing, Paper, or Project), a date, and a title. -#}
 {%- macro brief(item, root="") -%}
 <a class="brief" href="{{ href(item, root) }}"{{ target(item) }}{% if item.external %} title="{{ item.source | e }}"{% endif %} data-search-exclude>
 <div class="brief__media"><img src="{{ image(item, root) }}" alt="" width="1536" height="960" decoding="async"></div>
 <div class="brief__body">
-<p class="meta"><time datetime="{{ item.iso }}">{{ short_date(item.date) }}</time></p>
+<p class="meta">{{ tag(item, "kind") }}<time datetime="{{ item.iso }}">{{ short_date(item.date) }}</time></p>
 <h3 class="brief__title">{{ item.title | e }}{% if item.external %}&nbsp;<span class="arrow" aria-hidden="true">↗</span>{% endif %}</h3>
 </div>
 </a>
 {%- endmacro -%}
 
-{#- A post in the thumbnail grid. -#}
+{#- A piece of writing in the thumbnail grid. -#}
 {%- macro card(item, root="", label="kind") -%}
-<a class="card" href="{{ href(item, root) }}"{{ target(item) }}{{ category(item) }} data-search-exclude>
+<a class="card" href="{{ href(item, root) }}"{{ target(item) }}{{ category(item) }}{{ whole(item) }}>
 <div class="card__media"><img src="{{ image(item, root) }}" alt="" width="1536" height="960" loading="lazy" decoding="async"></div>
-<p class="meta">{{ tag(item, label) }}<time datetime="{{ item.iso }}">{{ short_date(item.date) }}</time></p>
-<h3 class="card__title">{{ item.title | e }}</h3>
+<p class="meta"{{ part(item) }}>{{ tag(item, label) }}<time datetime="{{ item.iso }}">{{ short_date(item.date) }}</time></p>
+<h3 class="card__title"{{ found(item) }}>{{ item.title | e }}</h3>
 <p class="card__text">{{ item.description | e }}</p>
-<p class="more">{{ destination(item) }}</p>
+<p class="more"{{ part(item) }}>{{ destination(item) }}</p>
 </a>
 {%- endmacro -%}
 
@@ -124,15 +145,60 @@ Read the post <span class="arrow" aria-hidden="true">→</span>
 </a>
 {%- endmacro -%}
 
-{#- A compact row in the chronological archive. -#}
-{%- macro row(item, root="", eager=false) -%}
-<a class="row" href="{{ href(item, root) }}"{{ target(item) }}{% if not item.external %} data-search-exclude{% endif %}>
-<div class="row__media"><img src="{{ image(item, root) }}" alt="" width="1536" height="960"{% if not eager %} loading="lazy"{% endif %} decoding="async"></div>
+{#- A paper on the Selected Papers page: a figure from the paper, where it
+    appeared, its title, and its authors. The whole row opens the paper.
+    A volume and its page are joined so that a narrow screen does not break
+    the line between them. A paper that has been cited says how often, at
+    the row's end on a wide screen and under its authors on a narrow one;
+    the count changes every week, so search leaves it out.
+    Search finds the paper by its title and authors. -#}
+{%- macro paper(item, root="", eager=false) -%}
+<a class="row row--paper" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">
+<div class="row__media"><img src="{{ image(item, root) }}" alt="" width="640" height="400"{% if not eager %} loading="lazy"{% endif %} decoding="async"></div>
 <div class="row__body">
-<p class="meta"><span>{{ item.kind | e }}</span><time datetime="{{ item.iso }}">{{ short_date(item.date) }}</time></p>
-<h3 class="row__title"{% if item.external %} id="{{ item.title | anchor }}"{% endif %}>{{ item.title | e }}</h3>
-<p class="row__text">{{ item.description | e }}</p>
+<p class="meta" data-search-exclude><span>{{ item.venue | e }}{% if item.reference %} {{ item.reference | e | replace(" ", "&nbsp;") | safe }}{% endif %}</span></p>
+<h3 class="row__title" id="{{ item.anchor | anchor }}">{{ item.title | e }}</h3>
+<p class="row__text">{{ item.byline | e }}</p>
 </div>
-<p class="more">{{ destination(item) }}</p>
+{% if item.cited -%}
+<div class="row__side">
+<p class="cites" data-search-exclude>{{ item.cited }}</p>
+<p class="more" data-search-exclude>{{ item.source | e }} <span class="arrow" aria-hidden="true">↗</span></p>
+</div>
+{%- else -%}
+<p class="more" data-search-exclude>{{ item.source | e }} <span class="arrow" aria-hidden="true">↗</span></p>
+{%- endif %}
 </a>
+{%- endmacro -%}
+
+{#- A bundle on the Selected Papers page: several papers of one year under
+    one heading, for a set that would otherwise fill the page. One picture,
+    the heading, the authors, then a line for each paper, which opens it; a
+    pointer over the line shows the paper's whole title. The row itself is
+    not a link. Search finds the bundle by its heading and by the names of
+    its papers, which is why the list is inside the body: the index gives a
+    heading only the text that shares its container. Each line gives the
+    paper's citation count, which search leaves out. The arrow shares an
+    unbreakable span with what comes before it (the count, or the name's
+    last word), so that it never wraps to a line of its own. -#}
+{%- macro bundle(item, root="", eager=false) -%}
+<div class="row row--paper row--bundle">
+<div class="row__media"><img src="{{ image(item, root) }}" alt="" width="640" height="400"{% if not eager %} loading="lazy"{% endif %} decoding="async"></div>
+<div class="row__body">
+<p class="meta" data-search-exclude><span>{{ item.venue | e }}</span></p>
+<h3 class="row__title" id="{{ item.anchor | anchor }}">{{ item.title | e }}</h3>
+<p class="row__text">{{ item.byline | e }}</p>
+<ul class="bundle">
+{%- for paper in item.papers %}
+{%- set words = paper.name.split(" ") %}
+<li><a href="{{ paper.url }}" target="_blank" rel="noopener noreferrer" title="{{ paper.title | e }}">{%- if paper.cited -%}
+{{ paper.name | e }} <span class="bundle__end"><small class="bundle__cites" data-search-exclude>{{ paper.cited }}</small> <span class="arrow" aria-hidden="true">↗</span></span>
+{%- else -%}
+{{ words[:-1] | join(" ") | e }} <span class="bundle__end">{{ words[-1] | e }} <span class="arrow" aria-hidden="true">↗</span></span>
+{%- endif -%}
+</a></li>
+{%- endfor %}
+</ul>
+</div>
+</div>
 {%- endmacro -%}

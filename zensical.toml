@@ -6,7 +6,7 @@ site_author = "Johnny Greco"
 site_dir = "site"
 extra_css = ["stylesheets/site.css"]
 # Re-render the listings when their data or shared markup changes.
-watch = ["data/activity.yml", "data/projects.yml", "docs/writing", "includes/cards.html"]
+watch = ["data/citations.json", "data/papers.yml", "data/projects.yml", "data/writing.yml", "docs/writing", "includes/cards.html"]
 # There is no `nav` list on purpose. Zensical then finds every page itself, so
 # new posts reach the sitemap, and the header and footer links are written out
 # in overrides/main.html.
@@ -62,7 +62,8 @@ pymdownx.superfences = {}
 pymdownx.highlight = {}
 pymdownx.details = {}
 pymdownx.tabbed = { alternate_style = true }
-# tools/feed.py supplies `posts`, `writing`, `selected`, `activity`, and `categories` to every page.
+# tools/feed.py supplies `posts`, `writing`, `selected`, `recent`, `categories`, `papers`, and `citations` to
+# every page, and data/projects.yml supplies `projects`.
 zensical.extensions.macros = {
   module_name = "tools/feed",
   include_yaml = ["data/projects.yml"],

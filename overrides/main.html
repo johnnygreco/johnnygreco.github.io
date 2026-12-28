@@ -183,6 +183,7 @@
         <nav class="site-nav" aria-label="Primary">
           <a href="{{ root }}writing/"{% if url is startingwith("writing/") %} aria-current="{{ 'page' if url == 'writing/' else 'true' }}"{% endif %}>Writing</a>
           <a href="{{ root }}projects/"{% if url is startingwith("projects/") %} aria-current="{{ 'page' if url == 'projects/' else 'true' }}"{% endif %}>Projects</a>
+          <a href="{{ root }}papers/"{% if url is startingwith("papers/") %} aria-current="{{ 'page' if url == 'papers/' else 'true' }}"{% endif %}>Papers</a>
         </nav>
         <button class="search-open" type="button" aria-label="Search" aria-haspopup="dialog" aria-controls="site-search" aria-keyshortcuts="/">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -336,7 +337,7 @@
         <nav class="site-footer__links" aria-label="Site">
           <a href="{{ root }}writing/">Writing</a>
           <a href="{{ root }}projects/">Projects</a>
-          <a href="{{ root }}activity/">Activity</a>
+          <a href="{{ root }}papers/">Papers</a>
         </nav>
         <nav class="site-footer__links" aria-label="Elsewhere">
           {% for item in config.extra.social -%}

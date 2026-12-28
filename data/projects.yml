@@ -1,3 +1,10 @@
+# The projects on the Projects page, in the order they are shown there. The
+# order is chosen by hand.
+#
+# A project needs `name`, `owner`, `description`, `url`, `image`, and
+# `language`; `cover` tells tools/covers.py how to draw `image`. `date` is
+# optional: when the project began or launched. A project with a date can be
+# listed under Recent on the homepage, among the newest writing.
 projects:
   - name: OpenShell Research
     owner: NVIDIA
@@ -6,6 +13,7 @@ projects:
     image: assets/projects/openshell-research.png
     cover: { scene: dome }
     language: Python
+    date: June 23, 2026
 
   - name: Data Designer
     owner: NVIDIA-NeMo

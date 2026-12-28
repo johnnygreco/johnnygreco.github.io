@@ -9,7 +9,7 @@ uv sync --locked
 uv run zensical serve
 ```
 
-Zensical watches the Markdown, the feed, the templates, and the stylesheet, and
+Zensical watches the Markdown, the files in `data/`, the templates, and the stylesheet, and
 rebuilds the preview at <http://127.0.0.1:8000>.
 
 Before committing, run the production build:
@@ -20,37 +20,53 @@ uv run zensical build --clean
 
 ## How content is organised
 
-Everything written is listed under Writing. A piece is either self-hosted or a
-link to the site that published it, and `tools/feed.py` merges the two by date:
+The site has three sections, and a thing goes in one of them, by what it is:
+
+| Section | Holds | Where it lives |
+| --- | --- | --- |
+| Writing | Posts and articles, hosted here or on another site. | `docs/writing/` and `data/writing.yml` |
+| Papers | Research papers. | `data/papers.yml` |
+| Projects | Things built or led. | `data/projects.yml` |
+
+Nothing is in two sections. An article about a project is Writing; the
+project itself is a Project. A paper is a Paper, even when a post announced
+it.
+
+A piece of writing is either self-hosted or a link to the site that published
+it, and `tools/feed.py` merges the two by date:
 
 - **Self-hosted posts** are Markdown files in `docs/writing/`, one per post. A
   post is described entirely by its own front matter.
-- **`data/activity.yml`** holds the links: writing that stays on another site,
-  and project announcements.
+- **`data/writing.yml`** holds the links: writing that stays on another site.
 
 | Page | Shows |
 | --- | --- |
-| Homepage | A short bio beside Recent activity, a list of the three newest items, then Selected Writing as three large cards. |
+| Homepage | A short bio beside Recent, a list of the three newest things from any section, then Selected Writing as three large cards. |
 | Writing | All writing: the newest featured, the rest in a grid, a category filter. |
-| Activity | Everything, including project announcements, grouped by year. |
+| Projects | Every project, in the order of `data/projects.yml`. |
+| Selected Papers | The papers, by year. |
 
 To change Selected Writing, edit `selected_writing` in `zensical.toml`. List
 each local path (such as `writing/leak-inside-the-sandbox/`) or external URL.
-The build reads titles, dates, and thumbnails from the Writing feed and fails
-if a selection cannot be found. Selected Writing and Recent activity both
+The build reads titles, dates, and thumbnails from the writing and fails
+if a selection cannot be found. Selected Writing and Recent both
 show the newest item first, whatever order the list is written in.
 
-Each piece appears once on the homepage. Recent activity lists the three
-newest items that Selected Writing does not show, so selecting a piece moves
-it out of that list. Selected Writing has the page's large covers, and its
-cards share one row however many are chosen (`.grid--selected` in
-`docs/stylesheets/site.css`), so three or four read best. On a narrow screen
-the page is one column: the intro, Selected Writing, then Recent activity.
+Each thing appears once on the homepage. Recent lists the three newest that
+Selected Writing does not show, so selecting a piece moves it out of that
+list, and each row says which section it is from: Writing, Paper, or Project.
+All writing can appear there. A paper or a project appears only if it asks
+to, because most should not: see [the papers](#on-the-homepage) and
+[the projects](#update-the-projects). Selected Writing has the page's large
+covers, and its cards share one row however many are chosen
+(`.grid--selected` in `docs/stylesheets/site.css`), so three or four read
+best. On a narrow screen the page is one column: the intro, Selected Writing,
+then Recent.
 
 ### Choosing which pieces are self-hosted
 
 Where a piece lives decides it. A Markdown file in `docs/writing/` is hosted
-here; an entry in `data/activity.yml` links out.
+here; an entry in `data/writing.yml` links out.
 
 To host a piece that is listed as a link, add its Markdown file with
 `canonical` set to the entry's `url`. The post takes the link's place in every
@@ -98,7 +114,7 @@ A missing or invalid field fails the build with a message naming the file.
 
 The categories are `writing_categories` in `zensical.toml`: `Research`,
 `Announcements`, and `Side Quests`. Edit that list to add, rename, or reorder them.
-Posts and the `Writing` entries in `data/activity.yml` are filed under one
+Posts and the links in `data/writing.yml` are filed under one
 each. The Writing page shows a filter once the pieces span more than one
 category, and only offers categories that are in use.
 
@@ -232,7 +248,7 @@ Then paste in the body and tidy it for this site:
    chart in the confinement post is.
 5. Keep what is not prose out of [search](#search): a BibTeX heading, and
    any figure with controls.
-6. If the piece has an entry in `data/activity.yml`, you can leave it: the post
+6. If the piece has an entry in `data/writing.yml`, you can leave it: the post
    is listed in its place.
 
 Posts from the OpenShell Research Dev Notes need the least work, because that
@@ -270,30 +286,29 @@ are available too. The build fails if the folder does not match a post.
 `docs/writing/confinement-problem-part-1/decoding.md` is the example: the
 bonus walkthrough from that post, first published on OpenShell Research.
 
-## Entries in the feed
+## Links to writing elsewhere
 
-`data/activity.yml` holds links to writing published elsewhere, and project
-announcements. Entries are sorted by date, so their order in the file does not
-matter. Each one has:
+`data/writing.yml` holds links to writing published on other sites. Entries
+are sorted by date, so their order in the file does not matter. Each one has:
 
 | Field | Notes |
 | --- | --- |
 | `title` | Shown as the card title. |
 | `description` | One sentence. |
 | `date` | `September 28, 2026` or `2026-09-28`. |
-| `kind` | `Writing` or `Project`. |
-| `category` | `Writing` entries only: one of the categories in `zensical.toml`. |
+| `category` | One of the categories in `zensical.toml`. |
 | `source` | Where it was published. Shown on the card. |
 | `url` | The full URL. It opens in a new tab. |
 | `image` | Thumbnail path relative to `docs/`. Optional; a default cover is used without it. |
 | `cover` | Optional. Tells `tools/covers.py` how to generate `image`. |
 
-Articles, papers, and essays are `Writing` even when they describe a project;
-launches, releases, and sustained things being built or led are `Project`.
-Only `Writing` entries appear on the Writing page. A missing field or an
-unknown category fails the build with a message naming the entry. So do two
-links with the same title, capitals and punctuation aside, because search
-leads to a link by an address made from its title.
+Only writing goes in this file: articles and essays, even when they describe
+a project. A paper goes in `data/papers.yml` and a project in
+`data/projects.yml`, and the build says so if an entry is marked as anything
+else. A missing field or an unknown category fails the build with a message
+naming the entry. So do two links with the same title, capitals and
+punctuation aside, because search leads to a link by an address made from
+its title (`/writing/#data-designer-got-skills`).
 
 ## Thumbnails
 
@@ -309,7 +324,7 @@ A self-hosted post needs one line of front matter. The image is written to
 cover: { scene: overworld }
 ```
 
-An entry in `data/activity.yml` or `data/projects.yml` also names the file:
+An entry in `data/writing.yml` or `data/projects.yml` also names the file:
 
 ```yaml
     image: assets/covers/my-article.png
@@ -377,7 +392,7 @@ with neither `cover` nor `image` uses a default cover on cards and shows no
 cover on its own page. A PNG cover is also the preview image when a post is
 shared.
 
-## Update the project archive
+## Update the projects
 
 Project details live in `data/projects.yml`. Every entry appears on the Projects
 page and needs a name, owner, description, GitHub URL, language, and image.
@@ -386,12 +401,185 @@ Project covers are generated the same way as post covers and live in
 `docs/assets/projects/`. Names have to be distinct, because search leads to a
 project by an address made from its name (`/projects/#data-designer`).
 
+A project can also have a `date`, for when it began or launched:
+
+```yaml
+    date: June 23, 2026
+```
+
+That is what lets it appear under Recent on the homepage, labelled Project,
+when it is among the three newest things. A project without a date is listed
+on the Projects page only. Announcing a project is not a piece of writing:
+give the project a date here, and add a link or a post to the writing only
+if there is an article to read.
+
+## Update the papers
+
+The Selected Papers page (`/papers/`, "Papers" in the menu bar) lists the
+papers Johnny wrote as first author and others he is an author of that he
+wants shown, such as the Nemotron papers. It is a selection: the page sends
+readers to Google Scholar for the full list. The papers live in
+`data/papers.yml`:
+
+```yaml
+  - title: "ArtPop: A Stellar Population and Image Simulation Python Package"
+    authors:
+      - Johnny P. Greco
+      - Shany Danieli
+    year: 2022
+    venue: The Astrophysical Journal
+    reference: 941, 26
+    doi: 10.3847/1538-4357/ac75b7
+    arxiv: "2109.13943"
+    image: assets/papers/2109.13943.webp
+    figure: { version: 1, page: 4, centre: [447.0, 195.5], width: 209.6 }
+```
+
+A paper needs `title`, `authors`, `year`, and `venue`, plus `arxiv`, `doi`, or
+both. `reference` (the volume and page) is optional. Put the arXiv identifier
+in quotes, or YAML reads it as a number and drops a trailing zero.
+
+List every author, in the paper's order: the page prints up to five names, and
+the first three and "et al." for a longer list. A paper published under a
+team's name with hundreds of contributors lists the team alone
+(`authors: [NVIDIA]`). When Johnny's surname is not among the names the page
+prints, it adds "(including Johnny Greco)".
+
+The page groups papers by year, newest first, and keeps the file's order
+within a year, which is chosen by hand (the Data Designer paper leads 2026).
+A row opens the arXiv copy when the paper has one and the DOI
+otherwise. A preprint has `venue: arXiv preprint` and no `reference` or `doi`;
+when it is published, change the venue and add those two.
+
+Titles have to be distinct, because search leads to a paper by an address made
+from its title. A paper is listed here and not among the writing: do not
+add it to `data/writing.yml` as well.
+
+### On the homepage
+
+A paper is on the Selected Papers page only, unless it has a `recent` block.
+With one, it can appear under Recent on the homepage, labelled Paper, when
+it is among the three newest things:
+
+```yaml
+    recent:
+      date: September 15, 2026
+      image: assets/covers/nemo-data-designer-paper.png
+      cover: { scene: inventory }
+```
+
+`date` is required: the list is sorted by day, and a paper otherwise has only
+a year. `image` and `cover` are optional and give that row an 8-bit cover,
+drawn by `tools/covers.py` like any other, so that it matches the rows
+around it. Without them the row shows the paper's own thumbnail. The row
+opens the paper where its row on the Selected Papers page does. A bundle
+cannot have a `recent` block.
+
+### Bundles
+
+A set of papers that would fill the page, such as the Nemotron papers, goes
+in a bundle: one row with one thumbnail, a heading, the authors, and a line
+for each paper.
+
+```yaml
+  - title: Nemotron model papers
+    authors: [NVIDIA]
+    year: 2025
+    venue: arXiv preprints
+    image: assets/papers/2512.20856.webp
+    papers:
+      - title: "NVIDIA Nemotron 3: Efficient and Open Intelligence"
+        arxiv: "2512.20856"
+        figure: { version: 1, page: 2, centre: [170.1, 137.7], width: 112.4 }
+      - title: "Nemotron 3 Nano: Open, Efficient Mixture-of-Experts Hybrid Mamba-Transformer Model for Agentic Reasoning"
+        arxiv: "2512.20848"
+```
+
+The bundle needs `title` (its heading), `authors`, `year`, `venue`, and
+`papers`. Each paper in it needs `title` and `arxiv` or `doi`. The row lists
+a paper by the part of its title before the colon, and shows the whole title
+under the pointer.
+
+A bundle holds papers of one year and stands under that year. For a set that
+runs over several years, write a bundle for each year; they can share a
+heading. To add a paper to a set, add it to the bundle of its year, or start
+that year's bundle.
+
+The bundle's `image` is one of its papers' figures. Put the `figure` line on
+that paper, and `tools/figure.py` cuts it like any other.
+
+Search finds a bundle by its heading and by the names of the papers in it.
+
+### Paper thumbnails
+
+A paper's thumbnail is part of one of its own figures, cut from the arXiv PDF
+by `tools/figure.py`. The script needs PyMuPDF and Pillow, which `uv` fetches
+for that one run; they are not dependencies of the site. To add one:
+
+1. See the paper's figures. This writes one sheet of all of them, each
+   labelled with its page and its box in PDF points (left, top, right,
+   bottom), and prints where the sheet is:
+
+   ```bash
+   uv run --with pymupdf --with pillow python tools/figure.py --find 2109.13943
+   ```
+
+2. Choose the part to show and write it in the paper's `figure` line: the
+   arXiv `version` the page numbers belong to, the `page`, the `centre` of the
+   box, and its `width`, in points measured from the page's top-left corner.
+   The box is always 8 wide to 5 high, so its height is five eighths of its
+   width. A figure of another shape has to be cropped: pick the part that
+   reads best small, and keep labels and legends whole or leave them out.
+
+3. Cut it, then name the file in `image`:
+
+   ```bash
+   uv run --with pymupdf --with pillow python tools/figure.py 2109.13943
+   ```
+
+   The picture is written to `docs/assets/papers/<arXiv id>.webp`, 640 by 400
+   pixels. Without an identifier the script cuts every paper's again.
+
+Name the file in `image` only once it exists: the build fails on a picture
+that is not there. A paper with no `image` gets the default cover. Commit the
+pictures; the deploy does not run the script.
+
+Check that the paper's licence allows its figures to be shown, or that the
+figure is Johnny's own, before using one. The arXiv page names the licence.
+The page ends with a line saying where the thumbnails come from.
+
+### Citation counts
+
+Each paper shows how often it has been cited, according to
+[OpenAlex](https://openalex.org/), a free index that needs no key. Google
+Scholar has no interface for programs, so the numbers will not match the
+Scholar profile: OpenAlex runs lower for the astronomy papers and higher for
+the Nemotron ones. The page's last line names the source and the day.
+
+```bash
+uv run python tools/citations.py
+```
+
+That looks up every paper in `data/papers.yml` by DOI (the journal's, or the
+arXiv copy's for a preprint) and writes `data/citations.json`. Run it after
+adding a paper, so that the preview shows its count, and commit the file. A
+paper with no citations shows no count.
+
+Nothing else needs doing. The deploy workflow runs the script before every
+build, and runs by itself every Monday to refresh the counts. The weekly run
+rebuilds the commit that was last deployed by hand, so it never publishes
+work that is on `main` but not yet deployed, and it deploys nothing when it
+cannot reach OpenAlex. GitHub switches a schedule off after 60 days without
+activity in the repository, and emails when it does; switch it back on from
+the repository's Actions tab.
+
 ## Search
 
 The box in the header searches the whole site. `/` opens it from anywhere, as
 does Cmd+K or Ctrl+K. Results are pages, sections of posts, links to writing
-elsewhere (which lead to their row on the Activity page), and projects (which
-lead to their card on the Projects page). A query finds what holds every word
+elsewhere (which lead to their card on the Writing page), projects (which
+lead to their card on the Projects page), and papers (which lead to their row
+on the Selected Papers page). Each thing is found once, in its own section. A query finds what holds every word
 typed, matching at the start of a word, so "shell" finds OpenShell and "rust"
 does not find "trust".
 
@@ -413,9 +601,10 @@ To keep something out of search, mark it with `data-search-exclude`:
   from `<div>`s. A marked `<div>` that contains other `<div>`s is only skipped
   as far as the first one that closes.
 
-Posts are found through their own pages, so the cards and rows that list them
-are already marked, in `includes/cards.html`. To see exactly what can be
-found, build the site and read `site/search.json`.
+Posts are found through their own pages, so the cards that list them are
+already marked, in `includes/cards.html`, as is everything in the homepage's
+two lists. To see exactly what can be found, build the site and read
+`site/search.json`.
 
 ## Design and assets
 

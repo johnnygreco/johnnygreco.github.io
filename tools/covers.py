@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
 """Generate the pixel-art covers used as post and project thumbnails.
 
-Every post in ``docs/writing/`` and every entry in ``data/activity.yml`` and
-``data/projects.yml`` that carries a ``cover`` block gets a PNG. A feed or
+Every post in ``docs/writing/`` and every entry in ``data/writing.yml`` and
+``data/projects.yml`` that carries a ``cover`` block gets a PNG. A link or
 project entry names the file in its ``image`` field (relative to ``docs/``);
 a post's cover defaults to ``assets/covers/<post file name>.png``. Anything
 without a ``cover`` block is left alone, so ``image`` can point at a hand-made
 file instead.
+
+A paper in ``data/papers.yml`` has no cover on the Selected Papers page: its
+thumbnail there is one of its own figures (``tools/figure.py``). A paper
+that the homepage lists under Recent can have one for that list, from a
+``cover`` block and an ``image`` inside its ``recent`` block.
 
     cover:
       scene: overworld  # one of SCENES
@@ -45,7 +50,8 @@ from feed import ContentError, load_posts
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
-SOURCES = {"data/activity.yml": "activity", "data/projects.yml": "projects"}
+SOURCES = {"data/writing.yml": "writing", "data/projects.yml": "projects"}
+PAPERS = "data/papers.yml"
 DEFAULT_COVER = DOCS / "assets/covers/default.png"
 NOT_FOUND = DOCS / "assets/covers/not-found.png"
 HOME_MARK = DOCS / "assets/ufo.svg"
@@ -2286,6 +2292,12 @@ def planned() -> list[tuple[Path, str, int]]:
             if entry.get("cover"):
                 label = entry.get("title") or entry.get("name") or ""
                 jobs.append(job(source, label, entry["cover"], entry.get("image")))
+    # A paper's cover is for the homepage's Recent list, so it is described there.
+    data = yaml.safe_load((ROOT / PAPERS).read_text(encoding="utf-8")) or {}
+    for paper in data.get("papers", []):
+        spot = paper.get("recent") or {}
+        if spot.get("cover"):
+            jobs.append(job(PAPERS, paper.get("title") or "", spot["cover"], spot.get("image")))
     return jobs
 
 

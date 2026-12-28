@@ -840,18 +840,57 @@ a[target="_blank"]:hover .arrow {
   text-wrap: balance;
 }
 
+/* Wide enough for a one-sentence intro to stay on one line in a desktop
+   window: the Selected Papers line needs 50rem. */
 .page-head p {
-  max-width: 36rem;
+  max-width: 52rem;
   margin-top: 1rem;
   font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
   line-height: 1.55;
+}
+
+.page-head p a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--ink) 32%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+.page-head p a:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+
+/* A line of small print under a listing. */
+.page-note {
+  margin-top: 3rem;
+  padding-top: 1.25rem;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  font-size: 0.8125rem;
+}
+
+.page-note a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+.page-note a:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
 }
 
 /* --------------------------------------------------------------------------
    Homepage intro
    -------------------------------------------------------------------------- */
 
-/* The homepage: the intro and a short Recent activity list side by side,
+/* The homepage: the intro and a short Recent list side by side,
    then Selected Writing across the full width. The two columns are the ones
    the featured post on the Writing page uses. */
 .intro,
@@ -871,7 +910,7 @@ a[target="_blank"]:hover .arrow {
   grid-column: 1 / -1;
 }
 
-/* The two halves of the intro end level. Where Recent activity is the
+/* The two halves of the intro end level. Where the Recent list is the
    taller one, the profile links move down to its last line. */
 .hero {
   display: flex;
@@ -1135,18 +1174,20 @@ a[target="_blank"]:hover .arrow {
 }
 
 /* --------------------------------------------------------------------------
-   Recent activity
-   A short list beside the intro. Its covers are small, a quarter the width
+   Recent
+   A short list beside the intro: the newest writing, papers, and projects,
+   each labelled with its section. Its covers are small, a quarter the width
    of those under Selected Writing, which stay what the page shows off. The
    label lines up with Johnny's name, and the rows share out the height of
    the intro.
    -------------------------------------------------------------------------- */
 
-/* 0.715rem is from the top of the heading row to the middle of its label,
-   which puts that middle on the middle of the photo. */
+/* 0.528rem is half the height of the label, the only thing in the heading
+   row, which puts the label's middle on the middle of the photo. Measure
+   it again if the row gains a link or the label changes size. */
 .rail {
   display: flex;
-  padding-top: calc(var(--avatar) / 2 - 0.715rem);
+  padding-top: calc(var(--avatar) / 2 - 0.528rem);
   flex-direction: column;
 }
 
@@ -1202,7 +1243,9 @@ a[target="_blank"]:hover .arrow {
 }
 
 /* --------------------------------------------------------------------------
-   Chronological archive
+   Lists by year
+   The Selected Papers page: a year beside its rows. The end of a post
+   reuses the rows for its list of other posts.
    -------------------------------------------------------------------------- */
 
 .year {
@@ -1258,8 +1301,81 @@ a[target="_blank"]:hover .arrow {
   text-align: right;
 }
 
-/* Search results for a link or a project lead to its row or card. The page
-   stops with the whole item in view, and the item is marked. */
+/* A paper's citation count: at the row's end, above the name of the site it
+   opens. */
+.cites,
+.bundle__cites {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.row__side {
+  text-align: right;
+}
+
+.row__side .more {
+  margin-top: 0.3rem;
+}
+
+.bundle__end {
+  white-space: nowrap;
+}
+
+/* A bundle on the Selected Papers page: several papers of one year under one
+   heading, each a line that opens it. The row is not a link, so it does not
+   answer the pointer the way the other rows do; its lines do. */
+.row--bundle .row__body {
+  grid-column: 2 / -1;
+}
+
+.row--bundle:hover img {
+  transform: none;
+}
+
+.row--bundle:hover .row__title {
+  text-decoration-color: transparent;
+}
+
+.bundle {
+  margin: 0.65rem 0 0;
+  padding: 0;
+  columns: 2 22rem;
+  column-gap: 2rem;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  list-style: none;
+}
+
+.bundle li {
+  break-inside: avoid;
+}
+
+.bundle a {
+  display: inline-block;
+  padding-block: 0.3rem;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.14em;
+  transition: text-decoration-color 0.2s ease;
+}
+
+.bundle a:hover {
+  text-decoration-color: currentColor;
+}
+
+.bundle .arrow {
+  color: var(--muted);
+}
+
+/* Search results for a paper, a project, or a link to writing elsewhere
+   lead to its row or card. The page stops with the whole item in view, and
+   the item is marked. Each margin is the height of what stands above the
+   title inside the item (a cover, or half of the featured card) plus the
+   header. */
 .row__title[id] {
   scroll-margin-top: 3rem;
 }
@@ -1268,8 +1384,13 @@ a[target="_blank"]:hover .arrow {
   scroll-margin-top: 19rem;
 }
 
+.feature__title[id] {
+  scroll-margin-top: 15rem;
+}
+
 .row:has(:target),
-.card:has(:target) {
+.card:has(:target),
+.feature:has(:target) {
   border-radius: 0.375rem;
   background: var(--raise);
   box-shadow: 0 0 0 0.75rem var(--raise);
@@ -1633,7 +1754,7 @@ a[target="_blank"]:hover .arrow {
   margin-top: 0.25rem;
 }
 
-/* Up to three other posts, as rows from the archive without the last column. */
+/* Up to three other posts, as rows of a list by year without the last column. */
 .more-writing {
   margin-top: clamp(2.5rem, 5vw, 3.5rem);
 }
@@ -2198,7 +2319,18 @@ a[target="_blank"]:hover .arrow {
     display: none;
   }
 
-  /* One column: the intro, Selected Writing, then Recent activity, which
+  /* With no column at the row's end, a paper's citation count goes under
+     its authors. */
+  .row.row--paper {
+    row-gap: 0.4rem;
+  }
+
+  .row__side {
+    grid-column: 2;
+    text-align: left;
+  }
+
+  /* One column: the intro, Selected Writing, then the Recent list, which
      comes second in the markup. */
   .intro {
     grid-template-columns: minmax(0, 1fr);
@@ -2225,6 +2357,11 @@ a[target="_blank"]:hover .arrow {
 }
 
 @media (max-width: 52rem) {
+  /* The cover, five eighths as tall as the page is wide, is above the title. */
+  .feature__title[id] {
+    scroll-margin-top: calc(62.5vw + 2.5rem);
+  }
+
   .feature {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2348,6 +2485,34 @@ a[target="_blank"]:hover .arrow {
   .row__text {
     display: none;
   }
+
+  /* A paper keeps its authors: they are part of what it is. */
+  .row--paper .row__text {
+    display: block;
+  }
+
+  .bundle {
+    font-size: 0.875rem;
+  }
+}
+
+/* On a phone the saucer, three links, the search icon, and the theme toggle
+   share one line. As the screen narrows the links close up, then their text
+   shrinks, then the saucer does, so that the two buttons keep their size. */
+@media (max-width: 26rem) {
+  .site-nav {
+    gap: 0.75rem;
+  }
+}
+
+@media (max-width: 24.3rem) {
+  .site-header__inner {
+    gap: 0.25rem;
+  }
+
+  .site-nav a {
+    font-size: 0.85rem;
+  }
 }
 
 @media (max-width: 23rem) {
@@ -2358,6 +2523,32 @@ a[target="_blank"]:hover .arrow {
   .brand__mark {
     width: 44px;
     height: 24px;
+  }
+}
+
+@media (max-width: 22rem) {
+  .site-nav {
+    margin-right: 0;
+    gap: 0.5rem;
+  }
+
+  .site-nav a {
+    font-size: 0.8125rem;
+  }
+
+  .search-open,
+  .theme-toggle {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  /* "Writing" and a date have to share one line beside a Recent cover. */
+  .brief {
+    column-gap: 0.75rem;
+  }
+
+  .brief .meta {
+    letter-spacing: 0.04em;
   }
 }
 

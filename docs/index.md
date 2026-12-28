@@ -6,9 +6,9 @@ layout: wide
 
 {% import "cards.html" as cards %}
 
-{#- Each piece is listed once: what Selected Writing shows is left out of
-    Recent activity. -#}
-{% set recent = activity | reject("in", selected) | list %}
+{#- `recent` is the newest of everything, whichever section it belongs to:
+    writing, and the papers and projects that carry a date. tools/feed.py
+    leaves out what Selected Writing shows, so each piece is listed once. -#}
 <div class="intro">
 <section class="hero">
   <h1 class="hero__who"><img class="hero__avatar" src="assets/me-320.jpg" alt="" width="320" height="320" decoding="async">Johnny Greco</h1>
@@ -25,8 +25,7 @@ layout: wide
 </section>
 <section class="rail" aria-labelledby="recent">
   <div class="section__head">
-    <h2 class="section__label" id="recent" data-search-exclude>Recent activity</h2>
-    <a class="text-link" href="activity/">All activity <span class="arrow" aria-hidden="true">→</span></a>
+    <h2 class="section__label" id="recent" data-search-exclude>Recent</h2>
   </div>
   <div class="rail__list">
   {% for item in recent[:3] %}

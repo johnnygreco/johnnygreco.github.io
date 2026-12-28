@@ -1,10 +1,16 @@
 # johnnygreco.dev
 
 Johnny Greco's personal website, built with [Zensical](https://zensical.org/).
-The homepage introduces Johnny beside a short list of recent activity, then
+The homepage introduces Johnny beside a short list of what is recent, then
 shows three pieces under Selected Writing with their 8-bit covers.
-Everything written lives under Writing, whether the post is hosted here or
-links to the site that published it.
+
+The site has three sections, and a thing goes in one of them:
+
+| Section | Holds | Where it lives |
+| --- | --- | --- |
+| Writing | Posts and articles, hosted here or on the site that published them | `docs/writing/` and `data/writing.yml` |
+| Projects | Things built or led | `data/projects.yml` |
+| Papers | Research papers | `data/papers.yml` |
 
 ## Run it locally
 
@@ -30,10 +36,10 @@ Each piece is either self-hosted or a link, and where you put it decides which:
 | You want | Add |
 | --- | --- |
 | The post hosted on this site | A Markdown file in `docs/writing/` |
-| A link to where it was published | An entry in `data/activity.yml` |
+| A link to where it was published | An entry in `data/writing.yml` |
 
-Both kinds appear together on the Writing page, the homepage, and the Activity
-page, and the newest one is featured automatically.
+Both kinds appear together on the Writing page and the homepage, and the
+newest one is featured automatically.
 
 ### A self-hosted post
 
@@ -74,8 +80,7 @@ The post then reads "with Ada Lovelace and Alan Turing" under your name, says
 
 ### A link
 
-For writing that stays on another site, or a project announcement, add an entry
-to `data/activity.yml`:
+For writing that stays on another site, add an entry to `data/writing.yml`:
 
 ```yaml
   - title: Your article title
@@ -83,16 +88,15 @@ to `data/activity.yml`:
     cover: { scene: overworld }
     description: One sentence for the card.
     date: September 1, 2026
-    kind: Writing
     category: Research
     source: Publication name
     url: https://example.com/your-article
 ```
 
-Use `Writing` for authored artifacts such as articles and papers, even when they
-describe a project. Use `Project` for launches, releases, and ongoing things
-being built or led; a `Project` entry has no `category`. Projects shown on the
-Projects page live in `data/projects.yml`.
+Only writing goes there, even when the article describes a project. A paper
+goes in `data/papers.yml` and a project in `data/projects.yml`; either can
+still show up under Recent on the homepage (see
+[DEVELOPMENT.md](DEVELOPMENT.md)).
 
 ### Switching between the two
 
@@ -106,16 +110,22 @@ See [DEVELOPMENT.md](DEVELOPMENT.md) for the details.
 ## Important files
 
 - `docs/writing/` — the Writing page and the self-hosted posts, one Markdown file each
-- `data/activity.yml` — links to writing published elsewhere, and project announcements
-- `data/projects.yml` — project archive entries
+- `data/writing.yml` — links to writing published elsewhere
+- `data/projects.yml` — the projects on the Projects page
+- `data/papers.yml` — the papers on the Selected Papers page
+- `data/citations.json` — their citation counts, written by `tools/citations.py`
 - `zensical.toml` — site configuration, writing categories, profile links
 - `docs/` — Markdown pages and static assets
 - `docs/stylesheets/site.css` — the site's visual design and layout tokens
 - `includes/cards.html` — card markup shared by the homepage and indexes
 - `overrides/main.html` — the page template: head, header, post layout, footer
 - `docs/assets/search.js` — the search box in the header
-- `tools/feed.py` — reads the posts and merges them with `data/activity.yml`
+- `tools/feed.py` — reads the posts and merges them with `data/writing.yml`, and reads the papers and projects
 - `tools/covers.py` — generates the 8-bit cover art used as thumbnails
+- `tools/figure.py` — cuts a paper's thumbnail from one of its figures
+- `tools/citations.py` — fetches the papers' citation counts from OpenAlex
 - `.github/workflows/deploy.yml` — GitHub Pages deployment
 
-Deployment is intentionally manual through the GitHub Actions workflow.
+Deployment is intentionally manual through the GitHub Actions workflow. The one
+automatic run is weekly: it rebuilds the commit last deployed by hand with fresh
+citation counts, and publishes nothing else.

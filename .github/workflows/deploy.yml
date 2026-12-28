@@ -1,10 +1,15 @@
 name: Deploy Zensical site
 
 on:
-  # Keep deployment manual until Johnny explicitly approves launch.
+  # Deployment is manual. Johnny approved one exception (December 28, 2026):
+  # a weekly run that refreshes the citation counts on the Selected Papers
+  # page. It publishes nothing new: see the `live` step. Do not add `push`.
   workflow_dispatch:
+  schedule:
+    - cron: "23 10 * * 1" # Mondays, 10:23 UTC
 
 permissions:
+  actions: read # the weekly run looks up the last manual deploy
   contents: read
   pages: write
   id-token: write
@@ -15,14 +20,28 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/configure-pages@v6
+      # The weekly run rebuilds the commit that was last deployed by hand, so
+      # that work pushed to main but not yet deployed stays unpublished. It
+      # fails, and deploys nothing, if it cannot find that commit.
+      - id: live
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow deploy.yml --event workflow_dispatch --status success --limit 1 --json headSha --jq '.[0].headSha // empty')
+          test -n "$sha"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
+        with:
+          # Empty on a manual run, which checks out the commit it was started on.
+          ref: ${{ steps.live.outputs.sha }}
       - uses: actions/setup-python@v6
         with:
           python-version: "3.13"
@@ -31,6 +50,12 @@ jobs:
           version: "0.10.8"
           enable-cache: true
       - run: uv sync --locked
+      # Fresh citation counts for the Selected Papers page. When OpenAlex
+      # cannot be reached, a manual deploy goes on with the counts committed
+      # in data/citations.json. The weekly run stops instead: it has nothing
+      # else to publish, and those counts are older than the ones online.
+      - run: uv run --locked python tools/citations.py
+        continue-on-error: ${{ github.event_name != 'schedule' }}
       - run: uv run --locked zensical build --clean
       - uses: actions/upload-pages-artifact@v5
         with:

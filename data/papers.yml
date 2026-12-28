@@ -1,0 +1,237 @@
+# The papers on the Selected Papers page: the ones Johnny wrote as first
+# author, and others he is an author of that he wants shown.
+#
+# The page groups them by year, newest year first, and keeps this file's order
+# within a year. That order is chosen by hand: Johnny asked for the Data
+# Designer paper to be on top.
+#
+# Every paper needs `title`, `authors`, `year`, and `venue`, plus `arxiv` (the
+# identifier, in quotes), `doi`, or both. `reference` is the volume and page.
+# A row links to the arXiv copy when there is one, because anyone can read
+# it, and to the DOI otherwise.
+#
+# `authors` is everyone, in the paper's order, as their names are printed on
+# it. For a paper published under a team's name with hundreds of contributors,
+# it is the team alone. The page prints up to five names, or the first three
+# and "et al.", and adds "(including Johnny Greco)" when he is not among them.
+#
+# `image` is the paper's thumbnail, a figure from the paper cut to 8:5 by
+# tools/figure.py from what the paper's `figure` line says. A paper without
+# one gets the default cover.
+#
+# A bundle puts several papers of one year in one row, so that a set of them
+# does not fill the page. It has a `title` (the row's heading), `authors`,
+# `year`, `venue`, an `image`, and `papers`: the list of its papers, each with
+# `title` and `arxiv` or `doi`. The row lists each paper by the part of its
+# title before the colon. A set that runs over several years has a bundle for
+# each year, as Johnny asked, and they may share a heading. A bundle's picture
+# is one of its papers' figures: that paper has the `figure` line.
+#
+# `recent` lists a paper under Recent on the homepage, among the newest
+# writing: its `date`, and the generated cover to show there (`image` and
+# `cover`, as in data/writing.yml), since the homepage's pictures are the
+# 8-bit covers. Without `image` it shows the paper's own thumbnail. A paper
+# with no `recent` block stays off the homepage, and a bundle cannot have one.
+papers:
+  - title: "NeMo Data Designer: An Extensible Framework for Multimodal Synthetic Data Generation"
+    authors:
+      - Johnny Greco
+      - Nabin Mulepati
+      - Andre Manoel
+      - Eric Tramel
+      - Kirit Thadaka
+      - Mike Knepper
+      - Dhruv Nathawani
+      - Dane Corneil
+      - Yev Meyer
+      - Alex Watson
+      - Maarten Van Segbroeck
+    year: 2026
+    venue: arXiv preprint
+    arxiv: "2609.17699"
+    image: assets/papers/2609.17699.webp
+    figure: { version: 1, page: 2, centre: [240.0, 188.8], width: 322.8 }
+    recent:
+      date: September 15, 2026
+      image: assets/covers/nemo-data-designer-paper.png
+      cover: { scene: inventory }
+
+  - title: Nemotron model papers
+    authors: [NVIDIA]
+    year: 2026
+    venue: arXiv preprints
+    image: assets/papers/2606.15007.webp
+    papers:
+      - title: "Nemotron 3.5 Super and Lightning: Open, Efficient Mixture-of-Experts Hybrid Mamba-Transformer Models for Agentic AI"
+        arxiv: "2610.38095"
+      - title: "Nemotron 3 Ultra: Open, Efficient Mixture-of-Experts Hybrid Mamba-Transformer Model for Agentic Reasoning"
+        arxiv: "2606.15007"
+        figure: { version: 1, page: 65, centre: [196.8, 121.9], width: 92.1 }
+      - title: "Nemotron 3 Nano Omni: Efficient and Open Multimodal Intelligence"
+        arxiv: "2604.24954"
+      - title: "Nemotron 3 Super: Open, Efficient Mixture-of-Experts Hybrid Mamba-Transformer Model for Agentic Reasoning"
+        arxiv: "2604.12374"
+
+  - title: Nemotron model papers
+    authors: [NVIDIA]
+    year: 2025
+    venue: arXiv preprints
+    image: assets/papers/2512.20856.webp
+    papers:
+      - title: "NVIDIA Nemotron 3: Efficient and Open Intelligence"
+        arxiv: "2512.20856"
+        figure: { version: 1, page: 2, centre: [170.1, 137.7], width: 112.4 }
+      - title: "Nemotron 3 Nano: Open, Efficient Mixture-of-Experts Hybrid Mamba-Transformer Model for Agentic Reasoning"
+        arxiv: "2512.20848"
+
+  - title: "ArtPop: A Stellar Population and Image Simulation Python Package"
+    authors:
+      - Johnny P. Greco
+      - Shany Danieli
+    year: 2022
+    venue: The Astrophysical Journal
+    reference: 941, 26
+    doi: 10.3847/1538-4357/ac75b7
+    arxiv: "2109.13943"
+    image: assets/papers/2109.13943.webp
+    figure: { version: 1, page: 4, centre: [447.0, 195.5], width: 209.6 }
+
+  - title: Measuring Distances to Low-luminosity Galaxies Using Surface Brightness Fluctuations
+    authors:
+      - Johnny P. Greco
+      - Pieter van Dokkum
+      - Shany Danieli
+      - Scott G. Carlsten
+      - Charlie Conroy
+    year: 2021
+    venue: The Astrophysical Journal
+    reference: 908, 24
+    doi: 10.3847/1538-4357/abd030
+    arxiv: "2004.07273"
+    image: assets/papers/2004.07273.webp
+    figure: { version: 2, page: 25, centre: [186.5, 144.9], width: 206.0 }
+
+  - title: A Study of Two Diffuse Dwarf Galaxies in the Field
+    authors:
+      - Johnny P. Greco
+      - Andy D. Goulding
+      - Jenny E. Greene
+      - Michael A. Strauss
+      - Song Huang
+      - Ji Hoon Kim
+      - Yutaka Komiyama
+    year: 2018
+    venue: The Astrophysical Journal
+    reference: 866, 112
+    doi: 10.3847/1538-4357/aae0f4
+    arxiv: "1805.04118"
+    image: assets/papers/1805.04118.webp
+    figure: { version: 2, page: 3, centre: [195.4, 173.5], width: 173.8 }
+
+  - title: Illuminating Low Surface Brightness Galaxies with the Hyper Suprime-Cam Survey
+    authors:
+      - Johnny P. Greco
+      - Jenny E. Greene
+      - Michael A. Strauss
+      - Lauren A. MacArthur
+      - Xzavier Flowers
+      - Andy D. Goulding
+      - Song Huang
+      - Ji Hoon Kim
+      - Yutaka Komiyama
+      - Alexie Leauthaud
+      - Lukas Leisman
+      - Robert H. Lupton
+      - Cristóbal Sifón
+      - Shiang-Yu Wang
+    year: 2018
+    venue: The Astrophysical Journal
+    reference: 857, 104
+    doi: 10.3847/1538-4357/aab842
+    arxiv: "1709.04474"
+    image: assets/papers/1709.04474.webp
+    figure: { version: 2, page: 8, centre: [179.8, 169.5], width: 253.1 }
+
+  - title: "Sumo Puff: Tidal debris or disturbed ultra-diffuse galaxy?"
+    authors:
+      - Johnny P. Greco
+      - Jenny E. Greene
+      - Adrian M. Price-Whelan
+      - Alexie Leauthaud
+      - Song Huang
+      - Andy D. Goulding
+      - Michael A. Strauss
+      - Yutaka Komiyama
+      - Robert H. Lupton
+      - Satoshi Miyazaki
+      - Masahiro Takada
+      - Masayuki Tanaka
+      - Tomonori Usuda
+    year: 2018
+    venue: Publications of the Astronomical Society of Japan
+    reference: 70, S19
+    doi: 10.1093/pasj/psx051
+    arxiv: "1704.06681"
+    image: assets/papers/1704.06681.webp
+    figure: { version: 1, page: 3, centre: [254.1, 215.8], width: 280.8 }
+
+  - title: "The Astropy Project: Building an Open-science Project and Status of the v2.0 Core Package"
+    authors: [The Astropy Collaboration]
+    year: 2018
+    venue: The Astronomical Journal
+    reference: 156, 123
+    doi: 10.3847/1538-3881/aabc4f
+    arxiv: "1801.02634"
+    image: assets/papers/1801.02634.webp
+    figure: { version: 2, page: 25, centre: [308.2, 278.0], width: 336.0 }
+
+  - title: The Measurement, Treatment, and Impact of Spectral Covariance and Bayesian Priors in Integral-field Spectroscopy of Exoplanets
+    authors:
+      - Johnny P. Greco
+      - Timothy D. Brandt
+    year: 2016
+    venue: The Astrophysical Journal
+    reference: 833, 134
+    doi: 10.3847/1538-4357/833/2/134
+    arxiv: "1602.00691"
+    image: assets/papers/1602.00691.webp
+    figure: { version: 2, page: 3, centre: [307.3, 135.4], width: 83.3 }
+
+  - title: The Direct Detectability of Giant Exoplanets in the Optical
+    authors:
+      - Johnny P. Greco
+      - Adam Burrows
+    year: 2015
+    venue: The Astrophysical Journal
+    reference: 808, 172
+    doi: 10.1088/0004-637X/808/2/172
+    arxiv: "1505.07832"
+    image: assets/papers/1505.07832.webp
+    figure: { version: 2, page: 8, centre: [367.5, 165.4], width: 247.2 }
+
+  - title: "The Stacked Thermal Sunyaev-Zel'dovich Signal of Locally Brightest Galaxies in Planck Full Mission Data: Evidence for Galaxy Feedback?"
+    authors:
+      - Johnny P. Greco
+      - J. Colin Hill
+      - David N. Spergel
+      - Nicholas Battaglia
+    year: 2015
+    venue: The Astrophysical Journal
+    reference: 808, 151
+    doi: 10.1088/0004-637X/808/2/151
+    arxiv: "1409.6747"
+    image: assets/papers/1409.6747.webp
+    figure: { version: 3, page: 3, centre: [433.0, 156.5], width: 149.5 }
+
+  - title: Measurement of the Mass and Stellar Population Distribution in M82 with the LBT
+    authors:
+      - Johnny P. Greco
+      - Paul Martini
+      - Todd A. Thompson
+    year: 2012
+    venue: The Astrophysical Journal
+    reference: 757, 24
+    doi: 10.1088/0004-637X/757/1/24
+    arxiv: "1202.0824"
+    image: assets/papers/1202.0824.webp
+    figure: { version: 2, page: 2, centre: [439.6, 266.5], width: 183.4 }
