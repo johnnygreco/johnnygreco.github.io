@@ -57,6 +57,39 @@ uv run --with pymupdf --with pillow python tools/figure.py   # cut the paper thu
 uv run python tools/citations.py  # fetch the papers' citation counts
 ```
 
+## Commits
+
+Commits must be authored as Johnny's GitHub account, `johnnygreco`. On
+December 28, 2026, told that six commits made on a Mac with no git identity
+carried the machine's name as their address, he said: "it needs to be my
+github as the author on all commits. That's username johnnygreco". Then,
+told that 43 older commits (2016 to 2021, and one from March 2026) were
+unattributed too: "set the global github user to be my github. then make
+sure all commits are updated".
+
+So that Mac's global git identity is "Johnny Greco" with GitHub's address
+for the account, `10998105+johnnygreco@users.noreply.github.com`. The
+address is an agent's choice: it attributes a commit to the account without
+publishing an email address. He was told and did not ask for another. His
+own commits from other machines use other addresses of his, which GitHub
+attributes to him too, and those were left as they were.
+
+The whole history was rebuilt that day, on all thirteen branches, so that
+every commit GitHub could not attribute carries that identity. Only names
+and addresses changed. Every commit id is different from before, so an id
+quoted from an older note, pull request, or workflow run no longer names a
+commit on a branch. Twelve commits made through GitHub's website lost their
+"Verified" mark, which a rebuilt commit cannot keep.
+
+Before committing on a machine or checkout you have not used, check
+`git config user.email`. If it is unset, set that identity before the first
+commit, not after: fixing it later means rewriting what was pushed. After
+pushing, this should print `johnnygreco` for each commit:
+
+```bash
+gh api "repos/johnnygreco/johnnygreco.github.io/commits?per_page=5" --jq '.[].author.login'
+```
+
 ## Content model
 
 The site has three sections, and a thing belongs to one of them, by what it
