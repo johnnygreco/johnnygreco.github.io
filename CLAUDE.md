@@ -171,33 +171,67 @@ committed, so the deploy does not run the script. Anything without a `cover`
 block can point `image` at a hand-made file, and an item with neither uses
 `assets/covers/default.png` on cards.
 
-The covers are original 8-bit scenes drawn in code: a 96x60 canvas, ASCII
-sprite maps, ordered dithering, and one shared palette (`PALETTE` in
-`tools/covers.py`), scaled up 16x. They read as a set because of that palette
-and a recurring cast, so draw new scenes with the existing colour names
-instead of adding colours, and add a scene in `tools/covers.py` rather than
-editing generated PNGs, which the next run overwrites. Keep the art original:
-do not reproduce characters or sprites from existing games.
+The covers are original pixel-art scenes drawn in code: a 192x120 canvas,
+ASCII sprite maps, ordered dithering, and one shared palette (`PALETTE` in
+`tools/covers.py`), scaled up 8x. They read as a set because of that palette,
+one size of square, and a recurring cast, so draw new scenes with the
+existing colour names instead of adding colours, and add a scene in
+`tools/covers.py` rather than editing generated PNGs, which the next run
+overwrites. Keep the art original: do not reproduce characters or sprites
+from existing games.
+
+The scenes are meant to look like screens from console games of the late
+1980s to the mid 1990s. Johnny asked for that on December 27, 2026: "I think
+we can improve the agent characters and their 8-bit scenes in the thumbnails.
+The trench coats look kinda funny. Make them instantly recognizable (even if
+it means bumping up the resolution a bit). Make the scenes read as nostalgic
+late 80's - mid 90's console video games." Until then the canvas was 96x60
+and the agent 11 squares wide. What an agent did with that, which he has not
+yet reviewed:
+
+- The canvas was doubled, and all seventeen scenes were redrawn on it, so
+  that every cover has squares of one size. Do not mix sizes: a scene drawn
+  coarser sits wrongly beside the others on the Projects and Writing pages.
+- The scenes with the agent in them got the furniture of a game screen: a
+  status bar with hearts, counters, and a stage name in a 5x7 pixel font
+  (`text`, `hearts`), dialogue and menu windows (`window`), a big two-tone
+  heading (`title`), ground and walls that repeat like tiles (`turf`,
+  `bricks`), and a dark outline round each sprite (`outline=` in
+  `Canvas.sprite`). `inventory` and `keys` got a little of it too.
+- The scenic ones (`rubin`, `galaxy`, `telescope`, `lighthouse`, `nightsky`,
+  `adrift`) were redrawn finer and have no status bar: they are pictures of
+  a place or of the mascot, not game screens. Nor has `cartridge`, which
+  shows the console itself.
+- The cast is drawn by hand at full size. `scale2x` doubles a small sprite
+  and smooths its steps; it is for props and icons (gems, trees, the item
+  icons), not for a character.
 
 The cast is two characters, both sprites in `tools/covers.py`:
 
-- **The agent** is a robot inspector: a dark screen for a face with two lit
-  eyes, framed in metal with a bolt at each ear, under a fedora, in a belted
-  trench coat with the collar up (`AGENT`, `BIG_AGENT`, `MINI_AGENT`,
-  coloured by `agent_legend`). `MAGNIFIER` is its magnifying glass, which it
+- **The agent** is a robot inspector: a metal head whose face is a dark
+  screen with two lit eyes, a grille for a mouth and a bolt at each ear,
+  under a fedora with a band, in a long belted trench coat with the collar
+  up, lapels over a shirt and tie, two rows of buttons, and cuffs. It has
+  five sprites: `AGENT_STAND`, `AGENT_REACH` (one arm held out), `AGENT_UP`
+  (both arms up), `AGENT_MINI` (for maps), and `AGENT_FACE` (for a status
+  bar), all coloured by `coat`. `MAGNIFIER` is its magnifying glass, which it
   holds in the `factory` scene. Wherever a scene needs an AI agent, it is
   this one. It replaced a boxy antenna robot that Johnny found generic, so do
   not bring that back. Its first version had a pale face under a dark
   visor. Johnny then asked (December 2026) for it to be "more recognizable as
   a robot dressed in an overcoat and hat like an inspector agent"; that the
   old face could pass for a man in sunglasses is an agent's reading of why,
-  not his words. So keep the screen face and metal, and the coat's collar,
-  lapels, and belt, when redrawing it. Scenes stand it on the ground by
-  `len(AGENT)`, so a sprite of another height needs no new offsets.
+  not his words. The version drawn for that was 11 squares wide and 16
+  tall, and its coat came out as a short flared smock: those are the trench
+  coats that "look kinda funny". So keep the screen face and metal, and make
+  sure the coat still reads as a coat (its length, collar, lapels, buttons,
+  and belt), when redrawing it. Scenes stand it on the ground by
+  `len(AGENT_STAND)`, so a sprite of another height needs no new offsets.
 - **The mascot** is a Boston terrier in a space helmet (`ASTRO_TERRIER`, and
   `SMALL_TERRIER` for dark skies). It stands for Johnny rather than for an
   agent, and appears in the `nightsky` and `galaxy` scenes, and in `adrift`,
-  the picture on the 404 page (`assets/covers/not-found.png`).
+  the picture on the 404 page (`assets/covers/not-found.png`). It was redrawn
+  at twice its size with the agent, as the same dog.
 
 The crab in the `telescope` scene is not a third member of the cast. It is a
 prop for one cover, ArtPop Rust, whose own logo has a crab. Nor is the flying
@@ -317,9 +351,12 @@ How it works now:
   `.rail__list` share theirs).
 - Selected Writing runs across the full width under them as large cards, so
   the pieces he chose are what a visitor looks at first. Its covers are
-  about four times as wide as those in Recent activity, which are 96 pixels,
-  the width of the covers' canvas, so their squares stay sharp. Keep that
-  difference: it is what tells the two lists apart.
+  about four times as wide as those in Recent activity, which are 96 pixels:
+  half the width of the covers' canvas, so a screen with two device pixels
+  to the pixel shows every square of the art as one of its own. A screen
+  with one blends the squares in pairs, and those small covers are a little
+  soft there; that came with doubling the canvas (see Thumbnails). Keep the
+  difference in size: it is what tells the two lists apart.
 - No piece is listed twice: Recent activity leaves out what Selected Writing
   shows. The brief had allowed a piece in both places; that repetition is
   part of what made the first arrangement read as a copy of the grid.

@@ -297,9 +297,10 @@ leads to a link by an address made from its title.
 
 ## Thumbnails
 
-Cover art is generated: each thumbnail is an 8-bit scene drawn in code, and
-every scene uses the same 25-colour palette so the set looks like it came from
-one game.
+Cover art is generated: each thumbnail is a pixel-art scene drawn in code, in
+the manner of a console game from the late 1980s to the mid 1990s, and every
+scene uses the same 25-colour palette so the set looks like it came from one
+game.
 
 A self-hosted post needs one line of front matter. The image is written to
 `docs/assets/covers/<post file name>.png`:
@@ -334,13 +335,13 @@ cover: { scene: overworld, seed: 12 }
 
 | Scene | What it shows |
 | --- | --- |
-| `party` | A team of agents beside a dome at dusk. |
-| `dungeon` | An agent in a brick room while gems escape through the wall. |
-| `inventory` | An item grid with one slot selected. |
-| `tower` | A fort of stacked, colour-coded floors with a guard on top. |
-| `overworld` | A top-down map with a road leading to a castle. |
-| `cartridge` | A console with a cartridge loaded and more on the shelf. |
-| `levelup` | An agent on a pedestal under a star, with new abilities around it. |
+| `party` | A team of agents beside a dome at dusk, over a line of dialogue. |
+| `dungeon` | An agent in a brick room while gems escape through the door. |
+| `inventory` | An item menu with one slot selected. |
+| `tower` | A fort of stacked, colour-coded floors with a guard on top and bugs at its foot. |
+| `overworld` | A top-down map with a small party on the road to a castle. |
+| `cartridge` | A console with a cartridge dropping in and more on the shelf. |
+| `levelup` | An agent on a pedestal under a star and the words "LEVEL UP!", with new abilities around it. |
 | `dome` | An agent at a desk inside a glass dome on another planet. |
 | `galaxy` | A spiral galaxy over a small observatory, with the astronaut terrier looking up. |
 | `lighthouse` | A lighthouse beam sweeping over boats at night. |
@@ -348,19 +349,27 @@ cover: { scene: overworld, seed: 12 }
 | `keys` | A piano keyboard with notes falling toward it. |
 | `signal` | Two agents in sealed rooms, passing a file as pulses through the ground they share. |
 | `telescope` | A crab riding a space telescope, pointed at a star cluster over a blue planet. |
+| `rubin` | Rubin Observatory on its ridge, the dome open under a star cluster. |
 | `nightsky` | The astronaut terrier under a crescent moon. Used for `assets/covers/default.png`. |
 | `adrift` | The astronaut terrier floating after a page that has drifted off. Used for the 404 page. |
 
-To add a scene, write a function in `tools/covers.py` that draws on the 96x60
-canvas using the colour names in `PALETTE`, and register it in `SCENES`.
-Sprites are small ASCII maps, so they can be edited as text.
+To add a scene, write a function in `tools/covers.py` that draws on the
+192x120 canvas using the colour names in `PALETTE`, and register it in
+`SCENES`. Sprites are small ASCII maps, so they can be edited as text. The
+pieces of a game screen are there to reuse: `text` and `centred` write in a
+5x7 pixel font, `title` writes a large heading, `hearts` draws a row of
+lives, `window` a menu or dialogue box, `turf` and `bricks` tiled ground and
+walls, and `speech` a speech bubble.
 
-Two characters recur. The agent is a robot inspector: a screen for a face
-with two lit eyes, a fedora, and a belted trench coat (`AGENT`, `BIG_AGENT`,
-and `MINI_AGENT`). `agent_legend("tan")` picks its coat: tan, sky, rose, gold,
-lime, or white, each with a matching hat. The
-mascot is a Boston terrier in a space helmet (`ASTRO_TERRIER`, and
-`SMALL_TERRIER` where the sky is dark).
+Two characters recur. The agent is a robot inspector: a metal head with a
+screen for a face and two lit eyes, a fedora, and a long belted trench coat.
+It stands (`AGENT_STAND`), holds one arm out (`AGENT_REACH`), raises both
+(`AGENT_UP`), and has a small version for maps (`AGENT_MINI`) and a face for
+status bars (`AGENT_FACE`). `coat("tan")` picks its coat: tan, sky, rose,
+gold, lime, or white, each with a matching hat. Draw it with
+`outline="void"` so that it stands out from the scene. The mascot is a Boston
+terrier in a space helmet (`ASTRO_TERRIER`, and `SMALL_TERRIER` where the sky
+is dark).
 
 To use your own image instead, leave out `cover` and point `image` at the file.
 Thumbnails are cropped to 16:10, so keep the subject near the centre. A post
