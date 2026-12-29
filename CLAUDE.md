@@ -157,8 +157,9 @@ A project needs `name`, `owner`, `description`, `url`, `image`, and
 `language`. `tools/feed.py` checks that, though the Projects page gets its
 list straight from the file (`include_yaml` in `zensical.toml`). `source` is
 optional: the words that end the card, "GitHub" unless it says otherwise, as
-the game's "Play in your browser" does. `github` is optional too, for a
-project whose `url` is not its code: the card then ends with both links.
+the game's "Play in your browser" does. `post` is optional too, for a
+project with a post here: the card opens the post and ends with two links, to
+`url` and to its code, `github`.
 
 Papers are `data/papers.yml`, shown on the Selected Papers page. A paper is
 never also an entry in `data/writing.yml`. The one other place it can
@@ -212,7 +213,8 @@ site, so it has none of the header, search, or styles, and it is not in the
 sitemap. Keep its address, which is meant to be shared. The address, its
 cover, and its place in the Projects list were an agent's choices. The words
 on its card began as his: "Playable version of the text-adventure game from
-Big (1988)...". He also asked for the card to link both the game and its code.
+Big (1988)...". He also asked for the card to link both the game and its code,
+and for its picture to open the post rather than the game.
 
 The game's post is `docs/writing/cavern-of-the-evil-wizard.md`. Its project
 had a `date`, which put a link straight to the game under Recent. He did not

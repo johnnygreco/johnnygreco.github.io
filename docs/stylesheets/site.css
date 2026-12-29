@@ -1173,38 +1173,47 @@ a[target="_blank"]:hover .arrow {
   padding-top: 1rem;
 }
 
-/* A project with two links. The first covers the card, and the second lies
-   on top of it, with some room around it for a finger. */
+/* A project with a post. The title's link, to the post, covers the card. The
+   two links on the last line lie on top of it, with room around them for a
+   finger. */
 .card--links {
   position: relative;
 }
 
-.card--links .more {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 1.25rem;
-}
-
-.card--links .more a {
+.card--links .card__title a {
   color: inherit;
-  text-decoration: none;
+  text-decoration: inherit;
 }
 
-.card--links .more a:first-child::after {
+.card--links .card__title a::after {
   position: absolute;
   inset: 0;
   content: "";
 }
 
-.card--links .more a + a {
+.card--links:has(.more a:hover) .card__title {
+  text-decoration-color: transparent;
+}
+
+.card--links .more {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.card--links .more a {
   position: relative;
   margin: -0.625rem;
   padding: 0.625rem;
   color: var(--muted);
+  text-decoration: none;
   transition: color 0.15s ease;
 }
 
-.card--links .more a + a:hover {
+.card--links .more a + a {
+  margin-left: 0.625rem;
+}
+
+.card--links .more a:hover {
   color: var(--ink);
 }
 

@@ -402,8 +402,9 @@ shared.
 Project details live in `data/projects.yml`. Every entry appears on the Projects
 page and needs a name, owner, description, URL, language, and image. The card
 says it opens GitHub; for anything else, give it a `source` with the words to
-show, such as `source: Play in your browser`. If the code is on GitHub as well,
-add its address as `github`, and the card shows both links.
+show, such as `source: Play in your browser`. If the project has
+a post here, name it as `post` (`writing/my-post/`) and give the code's address
+as `github`: the card then opens the post, and ends with links to both.
 The page lists them in the file's order, which is chosen by hand.
 Project covers are generated the same way as post covers and live in
 `docs/assets/projects/`. Names have to be distinct, because search leads to a

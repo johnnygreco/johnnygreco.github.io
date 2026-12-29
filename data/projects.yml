@@ -6,7 +6,8 @@
 # optional: when the project began or launched. A project with a date can be
 # listed under Recent on the homepage, among the newest writing. `source` is
 # optional too: what the card says it opens, when that is not GitHub. A project
-# whose `url` is not its code can give that as `github`, a second link on the card.
+# written about here can name its `post`: the card then opens the post, and its
+# last line holds two links, to `url` and to the code, `github`.
 projects:
   - name: OpenShell Research
     owner: NVIDIA
@@ -31,6 +32,7 @@ projects:
     url: https://johnnygreco.dev/cavern/
     source: Play in your browser
     github: https://github.com/johnnygreco/the-cavern
+    post: writing/cavern-of-the-evil-wizard/
     image: assets/projects/cavern.png
     cover: { scene: cavern }
     language: Blood
