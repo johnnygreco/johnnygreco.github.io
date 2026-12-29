@@ -228,7 +228,7 @@ an agent's. Of a description
 that said the game "is now a real game" he said: "I don't like this ... type of
 language. It sounds like marketing". So say plainly what was done. He then wrote one
 himself, and once the title was about his agents and him, asked for one that
-starts "We built a ...". The
+starts "We built a ...". He asked for the game's banner on the link to play it. The
 trailer is a re-encoded copy (the master is over GitHub's 100 MB limit for a
 file). `overrides/main.html` keeps `/cavern/` out of the hover prerender,
 which would otherwise start the whole game in the background.

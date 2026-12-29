@@ -1,0 +1,20 @@
+/* The link to the game: its banner, edge to edge, over one line of text. */
+.prose .link-card--banner:has(.link-card__media) {
+  display: block;
+  overflow: hidden;
+  padding: 0;
+}
+
+.prose .link-card--banner .link-card__media {
+  display: block;
+  border-radius: 0;
+  aspect-ratio: 12 / 5;
+  margin: 0;
+}
+
+.prose .link-card--banner a {
+  display: block;
+  padding: 0.9rem 1.25rem;
+  font: 500 0.9375rem/1.45 var(--sans);
+  letter-spacing: 0;
+}

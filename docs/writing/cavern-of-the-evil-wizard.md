@@ -5,6 +5,7 @@ date: 2026-12-29
 category: Side Quests
 cover: { scene: cavern }
 show_cover: false
+stylesheet: assets/writing/cavern-of-the-evil-wizard/post.css
 ---
 
 <figure class="wide" data-search-exclude>
@@ -15,12 +16,14 @@ show_cover: false
   <figcaption>The trailer. One minute, best with sound.</figcaption>
 </figure>
 
-<div class="link-card">
+<div class="link-card link-card--banner">
   <span class="link-card__media">
-    <img src="../assets/covers/cavern-of-the-evil-wizard.png" alt="" width="1536" height="960">
+    <picture>
+      <source srcset="../../assets/writing/cavern-of-the-evil-wizard/banner.png" media="(prefers-reduced-motion: reduce)">
+      <img src="../assets/writing/cavern-of-the-evil-wizard/banner.gif" alt="Type O Games presents The Cavern of the Evil Wizard: a text adventure, written in Blood." width="1920" height="800">
+    </picture>
   </span>
-  <a href="https://johnnygreco.dev/cavern/">Play The Cavern of the Evil Wizard</a>
-  <span class="link-card__more">Play in your browser <span class="arrow" aria-hidden="true">→</span></span>
+  <a href="https://johnnygreco.dev/cavern/">Play in your browser <span class="arrow" aria-hidden="true">→</span></a>
 </div>
 
 Growing up, I always wanted to play the TUI game that Josh plays in the movie *Big*. You only see a few moments of it: an evil wizard, a cavern of ice, and a cursor waiting for Josh to type how he wants to melt the wizard.
