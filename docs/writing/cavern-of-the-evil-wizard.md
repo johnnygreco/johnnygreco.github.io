@@ -16,16 +16,6 @@ stylesheet: assets/writing/cavern-of-the-evil-wizard/post.css
   <figcaption>The trailer. One minute, best with sound.</figcaption>
 </figure>
 
-<div class="link-card link-card--banner">
-  <span class="link-card__media">
-    <picture>
-      <source srcset="../../assets/writing/cavern-of-the-evil-wizard/banner.png" media="(prefers-reduced-motion: reduce)">
-      <img src="../assets/writing/cavern-of-the-evil-wizard/banner.gif" alt="Type O Games presents The Cavern of the Evil Wizard: a text adventure, written in Blood." width="1920" height="800">
-    </picture>
-  </span>
-  <a href="https://johnnygreco.dev/cavern/">Play in your browser <span class="arrow" aria-hidden="true">→</span></a>
-</div>
-
 Growing up, I always wanted to play the TUI game that Josh plays in the movie *Big*. You only see a few moments of it: an evil wizard, a cavern of ice, and a cursor waiting for Josh to type how he wants to melt the wizard.
 
 I tried to create this game back when Claude Code first became popular, but the models weren’t quite ready. The landscape looks very different today, with GPT-6.3 Astra and Claude Opus 5.6, so I figured it was a good time to try again. And, yeah... my mind was blown (though I should have seen it coming).
@@ -35,3 +25,13 @@ I used Opus 5.6 as the main driver, with Astra and Gemini 4 Neon as reviewers. W
 To make this even more fun, the game is written in [Blood](https://github.com/anomalyco/blood) and compiled to WebAssembly, so it runs right in your browser. The wizard and his cavern were modeled in code with [Bloodshot](https://github.com/anomalyco/bloodshot), a film studio that is itself written in Blood. It also shot the short films that play at the game’s big moments.
 
 The code is open source and [on GitHub](https://github.com/johnnygreco/the-cavern). If you [play it](https://johnnygreco.dev/cavern/), watch out for the lift.
+
+<div class="link-card link-card--banner">
+  <span class="link-card__media">
+    <picture>
+      <source srcset="../../assets/writing/cavern-of-the-evil-wizard/banner.png" media="(prefers-reduced-motion: reduce)">
+      <img src="../assets/writing/cavern-of-the-evil-wizard/banner.gif" alt="Type O Games presents The Cavern of the Evil Wizard: a text adventure, written in Blood." width="1920" height="800" loading="lazy">
+    </picture>
+  </span>
+  <a href="https://johnnygreco.dev/cavern/">Play in your browser <span class="arrow" aria-hidden="true">→</span></a>
+</div>
