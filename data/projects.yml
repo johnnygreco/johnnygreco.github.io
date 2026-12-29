@@ -34,7 +34,6 @@ projects:
     image: assets/projects/cavern.png
     cover: { scene: cavern }
     language: Blood
-    date: December 29, 2026
 
   - name: ArtPop
     owner: ArtificialStellarPopulations

@@ -2109,6 +2109,14 @@ a[target="_blank"]:hover .arrow {
   margin-inline: auto;
 }
 
+.prose video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.625rem;
+  background: #000;
+}
+
 .prose figcaption:has(p, .figure__label) {
   text-align: left;
 }

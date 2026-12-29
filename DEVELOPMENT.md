@@ -154,6 +154,11 @@ Everything is plain Markdown plus a few extensions:
   A picture drawn once for each theme goes in twice, one marked `only-light`
   and the other `only-dark` (on the image, or on a link around it). Give both
   `loading="lazy"` so that a reader's browser fetches only the one it shows.
+- **Video.** A `<video controls playsinline preload="none">` in a figure, with
+  its `width`, `height`, and a `poster`. The build does not rewrite the poster's
+  path, so write that one relative to the built page, with one more `../` than
+  the others, as `docs/writing/cavern-of-the-evil-wizard.md` does. GitHub
+  refuses a file over 100 MB.
 - **Maths.** Write it as MathML, which browsers draw without a script:
   `<math><mi>K</mi><mo>=</mo><mn>15</mn></math>` in a sentence, and
   `<math display="block">` on a line of its own for a displayed equation.

@@ -209,9 +209,29 @@ old `/activity/` address to the Writing page.
 repository (`the-cavern`) and copied in by `tools/cavern.py`: do not edit
 them here, because the next run replaces the folder. It is not a page of the
 site, so it has none of the header, search, or styles, and it is not in the
-sitemap. Keep its address, which is meant to be shared. The address, the
-words on its card, its cover, and its place in the Projects list were an
-agent's choices.
+sitemap. Keep its address, which is meant to be shared. The address, its
+cover, and its place in the Projects list were an agent's choices. The words
+on its card began as his: "Playable version of the text-adventure game from
+Big (1988)...". He also asked for the card to link both the game and its code.
+
+The game's post is `docs/writing/cavern-of-the-evil-wizard.md`. Its project
+had a `date`, which put a link straight to the game under Recent. He did not
+like that ("I don't like that the recent activity link goes straight to the
+game") and asked for a short post with the trailer and a link to play. So the
+project has no `date`: do not add one, or the game is listed there twice. Of
+the first draft he said: no synopsis of the game, no "free", just "play in
+your browser" with no mention of phones (the experience there is not great),
+a more fun title, no "We" in the description, and a more personal text. He
+then rewrote the text himself and asked for a polish, so the words are mostly
+his; the title is his too, and the sentences on Bloodshot are
+an agent's. Of a description
+that said the game "is now a real game" he said: "I don't like this ... type of
+language. It sounds like marketing". So say plainly what was done. He then wrote one
+himself, and once the title was about his agents and him, asked for one that
+starts "We built a ...". The
+trailer is a re-encoded copy (the master is over GitHub's 100 MB limit for a
+file). `overrides/main.html` keeps `/cavern/` out of the hover prerender,
+which would otherwise start the whole game in the background.
 
 ## Posts first published elsewhere
 

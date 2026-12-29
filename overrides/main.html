@@ -168,7 +168,7 @@
     {%- endif %}
     {#- A browser that can gets a head start on a page whose link is hovered. -#}
     <script type="speculationrules">
-      {"prerender": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/beacon/*"}}]}, "eagerness": "moderate"}]}
+      {"prerender": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": ["/beacon/*", "/cavern/*"]}}]}, "eagerness": "moderate"}]}
     </script>
     {% block extrahead %}{% endblock %}
   </head>
