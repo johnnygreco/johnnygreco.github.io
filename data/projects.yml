@@ -4,7 +4,9 @@
 # A project needs `name`, `owner`, `description`, `url`, `image`, and
 # `language`; `cover` tells tools/covers.py how to draw `image`. `date` is
 # optional: when the project began or launched. A project with a date can be
-# listed under Recent on the homepage, among the newest writing.
+# listed under Recent on the homepage, among the newest writing. `source` is
+# optional too: what the card says it opens, when that is not GitHub. A project
+# whose `url` is not its code can give that as `github`, a second link on the card.
 projects:
   - name: OpenShell Research
     owner: NVIDIA
@@ -22,6 +24,17 @@ projects:
     image: assets/projects/data-designer.png
     cover: { scene: factory }
     language: Python
+
+  - name: The Cavern of the Evil Wizard
+    owner: Type O Games
+    description: Playable version of the text-adventure game from Big (1988). Type your way through it, or press Tab to step inside and walk around in first person.
+    url: https://johnnygreco.dev/cavern/
+    source: Play in your browser
+    github: https://github.com/johnnygreco/the-cavern
+    image: assets/projects/cavern.png
+    cover: { scene: cavern }
+    language: Blood
+    date: December 29, 2026
 
   - name: ArtPop
     owner: ArtificialStellarPopulations

@@ -134,15 +134,23 @@ Read the post <span class="arrow" aria-hidden="true">→</span>
 </a>
 {%- endmacro -%}
 
-{#- A project in the thumbnail grid. -#}
+{#- A project in the thumbnail grid. The whole card is one link, to `url`.
+    A project with `github` has a second one, to its code, and a link cannot
+    hold another: there the card is a <div>, and the first link on its last
+    line is stretched over all of it, under the second. -#}
 {%- macro project(item, root="", eager=false) -%}
-<a class="card" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">
+{% if item.github is defined %}<div class="card card--links">{% else %}<a class="card" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{% endif %}
 <div class="card__media"><img src="{{ root }}{{ item.image }}" alt="" width="1536" height="960"{% if not eager %} loading="lazy"{% endif %} decoding="async"></div>
 <p class="meta" data-search-exclude><span>{{ item.owner | e }}</span><span>{{ item.language | e }}</span></p>
 <h2 class="card__title" id="{{ item.name | anchor }}">{{ item.name | e }}</h2>
 <p class="card__text">{{ item.description | e }}</p>
-<p class="more" data-search-exclude>GitHub <span class="arrow" aria-hidden="true">↗</span></p>
+{% if item.github is defined -%}
+<p class="more" data-search-exclude><a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.source | e }} <span class="arrow" aria-hidden="true">↗</span></a><a href="{{ item.github }}" target="_blank" rel="noopener noreferrer">GitHub <span class="arrow" aria-hidden="true">↗</span></a></p>
+</div>
+{%- else -%}
+<p class="more" data-search-exclude>{{ item.source | default("GitHub") | e }} <span class="arrow" aria-hidden="true">↗</span></p>
 </a>
+{%- endif %}
 {%- endmacro -%}
 
 {#- A paper on the Selected Papers page: a figure from the paper, where it

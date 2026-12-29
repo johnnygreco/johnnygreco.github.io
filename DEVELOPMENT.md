@@ -395,7 +395,10 @@ shared.
 ## Update the projects
 
 Project details live in `data/projects.yml`. Every entry appears on the Projects
-page and needs a name, owner, description, GitHub URL, language, and image.
+page and needs a name, owner, description, URL, language, and image. The card
+says it opens GitHub; for anything else, give it a `source` with the words to
+show, such as `source: Play in your browser`. If the code is on GitHub as well,
+add its address as `github`, and the card shows both links.
 The page lists them in the file's order, which is chosen by hand.
 Project covers are generated the same way as post covers and live in
 `docs/assets/projects/`. Names have to be distinct, because search leads to a
@@ -412,6 +415,19 @@ when it is among the three newest things. A project without a date is listed
 on the Projects page only. Announcing a project is not a piece of writing:
 give the project a date here, and add a link or a post to the writing only
 if there is an article to read.
+
+## Update the game
+
+The Cavern of the Evil Wizard is played at `/cavern/`. Its files are made in
+its own repository and copied here. With that repository beside this one, in a
+folder called `cavern`:
+
+```bash
+(cd ../cavern && node tools/dist.mjs)
+uv run python tools/cavern.py
+```
+
+That replaces `docs/cavern/`, so do not edit the files there.
 
 ## Update the papers
 

@@ -2138,6 +2138,195 @@ def adrift(c: Canvas, rng: random.Random) -> None:
     speech(c, 103, 25, "?", "crimson")
 
 
+# The apprentice from The Cavern of the Evil Wizard, from behind his right
+# shoulder: scarf, heavy coat, and the brass pod held out in front of him.
+APPRENTICE = [
+    ".....hhhhhh.........",
+    "...hhhhhhhhhh.......",
+    "..hhhhHHhhhhhh......",
+    "..hhhhhhhhhhhh......",
+    "..hhhhhhhsssss......",
+    "..hhhhhsssskss......",
+    "...hhhssssskss......",
+    "....hhsssssss.......",
+    "....rrrrrrrr........",
+    "...rrRRRRRRrr.......",
+    "..rrrrrrrrrccc......",
+    ".rrrccccccccccc.....",
+    ".rr.cccccccccccc....",
+    ".rr.CccccccccccccgG.",
+    ".r..CccccccccccccgG.",
+    "....Ccccccccccccss..",
+    "....Ccccccccccc.....",
+    "....Ccccccccccc.....",
+    "....bbbbbbybbbb.....",
+    "....Ccccccccccc.....",
+    "....Ccccccccccc.....",
+    "....CccccCccccc.....",
+    "....CccccCccccc.....",
+    ".....uuuu.uuuu......",
+    ".....uuuu.uuuu......",
+    ".....uuuu.uuuu......",
+    ".....vvvv.vvvv......",
+    "....vvvvv.vvvvv.....",
+]
+APPRENTICE_LEGEND = {
+    "h": "umber", "H": "brick", "s": "sand", "k": "void", "r": "crimson", "R": "red", "c": "royal", "C": "blue",
+    "b": "umber", "y": "gold", "g": "orange", "G": "gold", "u": "dusk", "v": "night",
+}  # fmt: skip
+
+
+def cavern(c: Canvas, rng: random.Random) -> None:
+    """The Cavern of the Evil Wizard: he floats over his ice with the scepter lit, and the apprentice has brought the pod."""
+    floor = 92
+    c.sky(12, floor, ["void", "night", "royal", "night"], 0.8)
+    wx, wy = 122, 58  # the middle of the wizard
+    sx, sy = wx - 33, 29  # the head of his scepter
+    for y in range(12, floor):  # its light on the far wall
+        for x in range(W):
+            d = math.hypot(x - sx, (y - sy) * 1.1)
+            if c.shade(x, y, max(0.0, 0.62 - d / 62)):
+                c.px(x, y, "dusk" if d > 20 else "haze")
+
+    def icicle(x: int, y: int, w: int, h: int, up: bool, body: str, lit: str, dark: str) -> None:
+        for j in range(h):
+            half = (w / 2) * (1 - j / h) ** 0.9
+            yy = y - j if up else y + j
+            for xx in range(round(x - half), round(x + half) + 1):
+                side = (xx - x) / max(half, 0.5)
+                c.px(xx, yy, lit if side < -0.45 else dark if side > 0.35 else body)
+
+    for x, w, h in ((10, 16, 20), (27, 10, 12), (58, 12, 17), (73, 8, 10), (150, 10, 13), (168, 14, 25), (185, 14, 18)):
+        icicle(x, 12, w, h, False, "royal", "blue", "night")
+    for x, w, h in ((4, 20, 38), (22, 12, 24), (76, 12, 22), (166, 14, 30), (184, 22, 48)):
+        icicle(x, floor, w, h, True, "royal", "blue", "night")
+    for x, w, h in ((42, 9, 13), (96, 7, 9), (140, 9, 11)):
+        icicle(x, 12, w, h, False, "sky", "white", "blue")
+
+    # the floor: ice, with the light of the scepter lying on it
+    c.rect(0, floor, W, H - floor, "blue")
+    c.hline(0, floor, W, "ice")
+    c.dither(0, floor + 1, W, 3, "sky", 0.5)
+    c.dither(0, floor + 9, W, 6, "royal", 0.5)
+    for y, w in ((floor + 3, 74), (floor + 5, 62), (floor + 7, 40)):
+        c.hline(wx - w // 2, y, w, "sky")
+    # the block of ice he floats over
+    for j in range(15):
+        half = 17 + j * 0.8 + (2 if j > 9 else 0)
+        for x in range(round(wx - half), round(wx + half) + 1):
+            side = (x - wx) / half
+            c.px(x, floor - 11 + j, "white" if j < 2 or side < -0.8 else "ice" if side < 0.25 else "sky" if side < 0.75 else "blue")
+    for x, y, h in ((wx - 9, floor - 8, 7), (wx + 5, floor - 9, 9), (wx - 2, floor - 4, 6)):
+        c.line(x, y, x + 2, y + h, "sky")
+    c.dither(wx - 12, floor - 11, 25, 3, "haze", 0.5)  # his shadow on it
+
+    # the wizard: an egg of a robe with eyes all over it, under a hat and a beard of ice
+    def egg(grow: int, colour: str) -> None:
+        c.ellipse(wx, wy, 17 + grow, 19 + grow, colour)
+        for j in range(9 + grow):
+            half = max(1, 11 + grow - j * 1.35)
+            c.rect(round(wx - half), wy + 14 + j, round(half * 2) + 1, 1, colour)
+
+    def arm(x1: int, y1: int, grow: int, colour: str) -> None:
+        x0, y0 = wx + (-9 if x1 < wx else 9), wy - 12
+        for i in range(33):
+            t = i / 32
+            r = 3.0 + 1.2 * t + grow
+            c.disc(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, r, colour)
+
+    hands = ((wx - 30, 40), (wx + 29, 41))
+    for grow, body in ((1, "void"), (0, "sky")):
+        for hx, hy in hands:
+            arm(hx, hy, grow, body)
+        egg(grow, body)
+    for y in range(wy - 19, wy + 24):  # the side away from the light
+        for x in range(wx - 18, wx + 19):
+            if c.grid[y][x] == "sky" and (x - wx + (y - wy) * 0.35 > 9 or (x - wx + (y - wy) * 0.35 > 4 and c.shade(x, y, 0.5))):
+                c.px(x, y, "blue")
+            elif c.grid[y][x] == "sky" and x - wx + (y - wy) * 0.35 < -13:
+                c.px(x, y, "ice")
+    def eye(x: int, y: int, r: int, look: int) -> None:
+        c.ellipse(x, y, r + 2.4, r + 0.7, "void")
+        c.ellipse(x, y, r + 1.4, r - 0.3, "white")
+        c.disc(x + look, y, r - 1.6, "crimson")
+        c.disc(x + look, y, max(0.6, r - 3), "void")
+        c.px(x + look - 1, y - 1, "rose")
+
+    eye(wx - 9, wy - 3, 4, -1)
+    eye(wx + 10, wy - 3, 4, -1)
+    eye(wx - 8, wy + 9, 4, -1)
+    eye(wx + 8, wy + 9, 4, -1)
+
+    top = wy - 29  # his head
+    c.rect(wx - 6, top + 6, 13, 9, "void")
+    c.rect(wx - 5, top + 6, 11, 8, "ice")
+    c.rect(wx - 4, top + 8, 3, 2, "void")
+    c.rect(wx + 2, top + 8, 3, 2, "void")
+    c.px(wx - 4, top + 8, "rose")
+    c.px(wx + 2, top + 8, "rose")
+    for j in range(31):  # the beard, down to a point
+        half = 6.4 * (1 - j / 31) ** 0.8
+        for x in range(round(wx - half) - 1, round(wx + half) + 2):
+            c.px(x, top + 11 + j, "void")
+    for j in range(30):
+        half = 5.6 * (1 - j / 30) ** 0.8
+        for x in range(round(wx - half), round(wx + half) + 1):
+            c.px(x, top + 11 + j, "ice" if x > wx + half * 0.3 or (x == wx - 2 and j % 9 > 3) else "white")
+    c.hline(wx - 2, top + 12, 5, "ice")
+    for j in range(13):  # the hat, leaning
+        half = 1 + j * 0.52
+        lean = round((12 - j) * 0.35)
+        c.rect(round(wx - half) + lean - 1, top - 7 + j, round(half * 2) + 3, 1, "void")
+        c.rect(round(wx - half) + lean, top - 7 + j, round(half * 2) + 1, 1, "royal")
+        c.px(round(wx - half) + lean, top - 7 + j, "blue")
+    c.rect(wx - 10, top + 5, 21, 3, "void")
+    c.rect(wx - 9, top + 5, 19, 2, "royal")
+    c.hline(wx - 9, top + 5, 13, "blue")
+    c.hline(wx - 5, top + 3, 11, "gold")
+
+    # the scepter
+    c.line(sx - 9, sy + 23, sx, sy, "void")
+    c.line(sx - 7, sy + 23, sx + 2, sy, "void")
+    c.line(sx - 8, sy + 23, sx + 1, sy, "ice")
+    for i in range(12):
+        a, r = i * math.pi / 6 + 0.12, 12 if i % 3 == 0 else 8
+        c.line(sx, sy, round(sx + r * math.cos(a)), round(sy + r * math.sin(a)), "rose" if i % 3 else "white")
+    c.disc(sx, sy, 5, "rose")
+    c.disc(sx, sy, 3.4, "white")
+
+    for (hx, hy), out in zip(hands, (-1, 1)):  # and his hands, one of them round it
+        c.disc(hx + out * 4, hy - 1, 2.4, "void")
+        c.disc(hx + out * 4, hy - 1, 1.6, "white")
+
+    # the apprentice, and the light of what he is holding
+    ax, ay = 34, floor + 9 - len(APPRENTICE)
+    px, py = ax + 21, ay + 13
+    for y in range(py - 20, py + 21):
+        for x in range(px - 20, px + 21):
+            d = math.hypot(x - px, y - py)
+            if d < 20 and c.shade(x, y, 0.75 - d / 27):
+                c.px(x, y, "orange" if d < 10 else "brick")
+    c.dither(ax + 2, floor + 7, 20, 4, "night", 0.5)
+    c.sprite(ax, ay, APPRENTICE, APPRENTICE_LEGEND, outline="void")
+    c.disc(px, py, 4, "void")
+    c.disc(px, py, 3, "gold")
+    c.vline(px, py - 3, 7, "orange")
+    c.rect(px - 2, py - 1, 2, 2, "cream")
+
+    for _ in range(26):  # snow
+        x, y = rng.randrange(W), rng.randrange(14, floor)
+        if c.grid[y][x] in ("void", "night", "royal", "dusk"):
+            c.px(x, y, rng.choice(["mist", "white", "haze"]))
+
+    c.rect(0, 0, W, 12, "void")  # the status bar
+    text(c, 4, 2, "SCORE 610", "ice")
+    text(c, W - text_width("TAB: STEP IN") - 4, 2, "TAB: STEP IN", "rose")
+    window(c, 4, 103, W - 8, 16, "void", "mist")
+    end = text(c, 11, 107, "> USE POD", "white", None)
+    c.rect(end + 1, 107, 5, 7, "rose")
+
+
+
 SCENES: dict[str, Callable[[Canvas, random.Random], None]] = {
     "party": party,
     "dungeon": dungeon,
@@ -2156,6 +2345,7 @@ SCENES: dict[str, Callable[[Canvas, random.Random], None]] = {
     "rubin": rubin,
     "nightsky": nightsky,
     "adrift": adrift,
+    "cavern": cavern,
 }
 
 

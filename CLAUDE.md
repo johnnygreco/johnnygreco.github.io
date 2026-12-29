@@ -15,6 +15,7 @@ docs/                       Markdown pages and static public files
   writing/<post>/<page>.md  A companion page to that post, listed nowhere
   projects/index.md         Projects index
   papers/index.md           Selected Papers: papers Johnny wrote or co-wrote, by year
+  cavern/                   The Cavern of the Evil Wizard, a game: copied in by tools/cavern.py
   activity/index.html       Sends the address of the retired Activity page to Writing
   stylesheets/site.css      The site stylesheet: tokens, layout, components
   assets/writing/<post>/    Figures used inside a post, and its own CSS, script, and data if any
@@ -39,6 +40,7 @@ overrides/404.html          Not-found page
 overrides/sitemap.xml       Sitemap that leaves out posts whose canonical URL is elsewhere
 tools/feed.py               Content model: reads writing, papers, and projects, names anchors
 tools/covers.py             Pixel-art generator: covers, sprites, palette, mark, icons
+tools/cavern.py             Copies the game's browser version into docs/cavern/
 tools/figure.py             Cuts a paper's thumbnail from a figure in its arXiv PDF
 tools/citations.py          Fetches the papers' citation counts from OpenAlex
 zensical.toml               Site configuration, writing categories, extensions
@@ -55,6 +57,7 @@ uv run zensical build --clean
 uv run python tools/covers.py     # regenerate cover art, the 404 picture, the mark, and the icons
 uv run --with pymupdf --with pillow python tools/figure.py   # cut the paper thumbnails again
 uv run python tools/citations.py  # fetch the papers' citation counts
+uv run python tools/cavern.py     # copy the game in again, after building it in its own repository
 ```
 
 ## Commits
@@ -152,7 +155,10 @@ The category must be one of `writing_categories` in `zensical.toml`
 
 A project needs `name`, `owner`, `description`, `url`, `image`, and
 `language`. `tools/feed.py` checks that, though the Projects page gets its
-list straight from the file (`include_yaml` in `zensical.toml`).
+list straight from the file (`include_yaml` in `zensical.toml`). `source` is
+optional: the words that end the card, "GitHub" unless it says otherwise, as
+the game's "Play in your browser" does. `github` is optional too, for a
+project whose `url` is not its code: the card then ends with both links.
 
 Papers are `data/papers.yml`, shown on the Selected Papers page. A paper is
 never also an entry in `data/writing.yml`. The one other place it can
@@ -196,6 +202,16 @@ Keep `docs/CNAME` and `docs/beacon/install.sh`; their deployed URLs are part of
 the site's existing behavior. Keep `docs/activity/index.html` too: it is
 not a page of the site but a plain file, copied as it is, that sends the
 old `/activity/` address to the Writing page.
+
+`docs/cavern/` is a whole game, The Cavern of the Evil Wizard, played at
+`johnnygreco.dev/cavern/`. Johnny asked for it to be posted on this site
+(December 29, 2026). It is plain files, about 100 MB, made in its own
+repository (`the-cavern`) and copied in by `tools/cavern.py`: do not edit
+them here, because the next run replaces the folder. It is not a page of the
+site, so it has none of the header, search, or styles, and it is not in the
+sitemap. Keep its address, which is meant to be shared. The address, the
+words on its card, its cover, and its place in the Projects list were an
+agent's choices.
 
 ## Posts first published elsewhere
 
@@ -345,7 +361,8 @@ The crab in the `telescope` scene is not a third member of the cast. It is a
 prop for one cover, ArtPop Rust, whose own logo has a crab. Nor is the flying
 saucer or the green alien flying it (`UFO`, and `UFO_ICON` for the icons):
 they are the mark in the header and the browser-tab icon, and appear in no
-scene.
+scene. Nor are the wizard and the boy in the `cavern` scene: they are the
+characters of Johnny's own game, drawn for its card.
 
 ## Templates and layout
 

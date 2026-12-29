@@ -154,7 +154,7 @@ def load_projects() -> list[dict[str, Any]]:
                 "iso": day.isoformat(),
                 "url": str(raw["url"]),
                 "external": True,
-                "source": "GitHub",
+                "source": str(raw.get("source") or "GitHub"),
                 "image": str(raw["image"]),
             }
         projects.append(project)

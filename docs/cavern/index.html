@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>The Cavern of the Evil Wizard</title>
+<meta name="description" content="A text adventure and the place it is about. Press Tab to step inside.">
+<meta property="og:title" content="The Cavern of the Evil Wizard">
+<meta property="og:description" content="A text adventure and the place it is about. Press Tab to step inside.">
+<meta property="og:image" content="https://johnnygreco.dev/cavern/card.png">
+<meta property="og:url" content="https://johnnygreco.dev/cavern/">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://johnnygreco.dev/cavern/">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image:width" content="1920">
+<meta property="og:image:height" content="1008">
+<meta property="og:image:alt" content="Type O Games presents The Cavern of the Evil Wizard: a text adventure, written in Blood">
+<meta name="theme-color" content="#000000">
+<!-- the studio's mark and its name, small enough to live in the page: they are there before anything has loaded -->
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAACXBIWXMAAAAAAAAAAQCEeRdzAAADAFBMVEUAAADoECz///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////9MzjD4AAAA90lEQVR42u1X0RLDIAgz/P83w562W1fAIHp7qQ/tXSWpBFojxjPaA+SM1Qj8p0aGIlmwEdFIU7ZZOKaqWQoAobslCFCVsxACsvYWYEB3zxeDbOxET099v8OiJUjKrJ9LmJ4Ect4ACOQW/lvAZAXzciAl8Gb1cvPJhP1sowk3BfXxSmvwC9AkSO4SGNXC2NXKwmero6iBTlU9mIL3Sq2uQAn0wRTSbqAIjJQgSQEUPiJAUwPwJIeqYO0yGs2CUfkhOEHnOrFDgIojkwXhL+H7dqbVvRGsNcWSPygK+3eP1Ld5faPZt7p9s923+xsOHP0jT+3Q9YwN4wU2jDZGdNwpWAAAAABJRU5ErkJggg==">
+<link rel="apple-touch-icon" href="touch.png">
+<link rel="preload" href="cavern.wasm" as="fetch" crossorigin>
+<link rel="modulepreload" href="stage.js"><link rel="modulepreload" href="live.js"><link rel="modulepreload" href="shaders.js">
+<style>
+  :root { color-scheme: dark; --aqua: #55ffff; --rose: #ff55ff; --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace; --text: "Avenir Next", Avenir, "Segoe UI", "Helvetica Neue", system-ui, sans-serif }
+  * { box-sizing: border-box; margin: 0 }
+  html, body { height: 100%; background: #000; overflow: hidden; overscroll-behavior: none; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent }
+  canvas, video { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block }
+  video { object-fit: contain; background: #000; visibility: hidden; opacity: 0; transition: opacity .8s } video.on { opacity: 1 } video.snap { transition: none }
+  #tty { cursor: default }
+  #ghost { visibility: hidden; will-change: opacity, transform }
+  #hud { position: fixed; inset: 0; pointer-events: none; font: 500 17px/1.5 var(--text); color: #f2f6f7; opacity: 0; transition: opacity .5s; text-shadow: 0 1px 2px #000c, 0 0 18px #000a }
+  #hud.on { opacity: 1 }
+  #dot { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px; border-radius: 50%; background: #fffc; box-shadow: 0 0 3px #0008; transition: transform .15s, background .15s; opacity: 0 }
+  #hud.on #dot { opacity: 1 } .touch #dot { visibility: hidden }
+  #goal { position: absolute; left: max(26px, env(safe-area-inset-left)); top: max(22px, env(safe-area-inset-top)); max-width: min(26em, 60vw); font-size: 15px; line-height: 1.45; opacity: .92; padding-left: 16px }
+  #goal::before { content: ""; position: absolute; left: 0; top: .47em; width: 7px; height: 7px; background: var(--rose); transform: rotate(45deg) } #goal:empty { display: none }
+  /* a film played in the room itself is as wide as the others, and the room opens up when it is over */
+  .bar { position: fixed; left: 0; right: 0; top: 0; height: max(0px, (100vh - 50vw) / 2); background: #000; transform: translateY(-101%); transition: transform 1.3s cubic-bezier(.5, 0, .2, 1); pointer-events: none }
+  .bar + .bar { top: auto; bottom: 0; transform: translateY(101%) } .staged .bar { transform: none; transition: none }
+  #cap, #card { position: fixed; left: 50%; transform: translateX(-50%); text-align: center; text-wrap: balance; pointer-events: none; color: #f2f6f7; font: 500 19px/1.5 var(--text); opacity: 0; display: none }
+  #cap { bottom: max(6vh, 40px); width: min(40em, 90vw); text-shadow: 0 1px 3px #000, 0 0 16px #000 }
+  #card { top: 50%; transform: translate(-50%, -50%); width: min(30em, 86vw); font-size: 23px }
+  .inside.rolling #cap { display: block; opacity: 1; animation: rise .7s both } .inside #card { display: block; transition: opacity .25s } .inside.carded #card { opacity: 1; transition: opacity 1s .35s }
+  /* a long way from one place to the next: what he leaves goes dark behind the words, and stays so until there is something new to see */
+  #shade { position: fixed; inset: 0; background: #02070c; opacity: 0; pointer-events: none; transition: opacity 1s .3s } .inside.carded #shade { opacity: .9; transition: opacity 1.6s } .inside.rolling #shade { transition: opacity .1s 1.2s }
+  @keyframes rise { from { opacity: 0 } }
+  #choice { position: absolute; left: 50%; bottom: 3vh; transform: translateX(-50%); display: none; gap: 14px } .asking #choice { display: flex }
+  #choice button { pointer-events: auto; font: 600 16px/1 var(--text); color: #fff; background: #0a1a20b0; border: 1px solid #ffffff60; border-radius: 10px; padding: 11px 18px; cursor: pointer; white-space: nowrap }
+  #dark { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 86vw; text-align: center; opacity: 0; transition: opacity .5s } .blind #dark { opacity: .85; transition-delay: .7s } .blind #dot { visibility: hidden }
+  .aimed #dot { transform: scale(1.9); background: var(--rose) }
+  #aim { position: absolute; left: 50%; top: 61%; transform: translateX(-50%); white-space: nowrap; font-size: 15px; display: flex; gap: 14px; align-items: baseline; padding: 4px 13px; border-radius: 9px; background: #04121f52; opacity: 0; transition: opacity .15s }
+  .aimed #aim { opacity: 1 } .crowded:not(.reading) #aim { top: calc(50% - 50px) }   /* over the dot, when many words come up from below */
+  #aim b { font-weight: 600 }
+  /* with a paper held up there is nothing to aim at, and nothing may cover what is written on it */
+  .reading #aim { top: auto; bottom: 3.4vh } .reading :is(#dot, #tips) { visibility: hidden }
+  kbd:empty { display: none }
+  kbd { font: 600 12px/1 var(--mono); border: 1px solid #fff9; border-radius: 4px; padding: 2px 5px; margin-right: 6px; background: #0006 }
+  #says { position: absolute; left: 50%; bottom: max(9vh, 64px); transform: translateX(-50%); width: max(min(38em, 40vw), min(20em, 90vw)); text-align: center; text-wrap: balance; transition: opacity .6s }
+  /* a breath of shade behind the words, for when there is snow behind them */
+  #says::before { content: ""; position: absolute; inset: -1.6em -3.4em; z-index: -1; background: radial-gradient(closest-side, #04121fa6, #04121f7a 45%, #04121f30 75%, #04121f00) } :is(#says:empty, .dead #says)::before { display: none }
+  #says p + p { margin-top: .35em } @media (min-width: 721px) and (min-height: 501px) { #says.long { width: min(46em, 100vw - 370px) } }
+  #beats { position: absolute; left: 50%; bottom: calc(max(9vh, 64px) - 30px); transform: translateX(-50%); display: flex; gap: 14px }
+  #beats i { width: 9px; height: 9px; border-radius: 50%; background: #fff; opacity: 0; animation: beat .7s ease-out both }
+  @keyframes beat { 0% { opacity: 0; transform: scale(.4) } 12% { opacity: 1; transform: scale(1.5) } 100% { opacity: 0; transform: scale(.8) } }
+  #ask { position: absolute; left: 50%; bottom: 3.2vh; transform: translateX(-50%); font: 500 17px/1.4 var(--mono); color: var(--rose); display: none; background: #000a; padding: 5px 14px; min-width: min(34em, 88vw); text-transform: uppercase }
+  #ask.on { display: block }
+  #ask small { float: right; font: 400 14px/1.7 var(--text); color: #cfe0e8; text-transform: none; opacity: .8 } #ask kbd { font-size: 11px; margin: 0 5px 0 14px }
+  #ask i { display: inline-block; width: .6em; height: 1.15em; background: var(--rose); vertical-align: text-bottom; animation: blink 1.06s steps(1) infinite; margin-left: 1px }
+  @keyframes blink { 50% { opacity: 0 } }
+  #carry, #place { position: absolute; bottom: max(22px, env(safe-area-inset-bottom)); font-size: 13px; line-height: 1.7; opacity: .82 }
+  #carry { left: max(26px, env(safe-area-inset-left)) }
+  #place { right: max(26px, env(safe-area-inset-right)); text-align: right }
+  /* the hand comes in from the lower right: where there is room, what stood there goes up out of its way */
+  @media (min-width: 721px) { #place { top: max(20px, env(safe-area-inset-top)); bottom: auto } .touch #place { top: auto; bottom: max(22px, env(safe-area-inset-bottom)) } }
+  #carry .warm { color: #ffb2a0 }
+  /* what he has just gained or paid, and what for */
+  #note { position: absolute; right: max(26px, env(safe-area-inset-right)); top: calc(max(20px, env(safe-area-inset-top)) + 60px); text-align: right; font-size: 15px; line-height: 1.35; max-width: min(20em, 60vw); padding: 8px 12px; margin-right: -12px; border-radius: 9px; background: #04121f6b; opacity: 0 }
+  #note.on { animation: gain 3.5s both } #note b { display: block; font-weight: 700; font-size: 21px; color: #ff9dff } #note.less b { color: #ffd08a }
+  @keyframes gain { 0% { opacity: 0; transform: translateY(10px) } 9%, 84% { opacity: 1; transform: none } 100% { opacity: 0 } }
+  #tips { position: absolute; left: 50%; top: calc(max(22px, env(safe-area-inset-top)) + 52px); transform: translateX(-50%); width: max-content; max-width: 94vw; font-size: 14px; white-space: nowrap; opacity: 0; transition: opacity .8s; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px }
+  #tips.on { opacity: .9 } #tips span { max-width: 280px; transition: opacity .6s, max-width .7s .5s, margin .7s .5s } #tips .done { opacity: 0; max-width: 0; margin-right: -20px; overflow: hidden }
+  #skip { position: absolute; right: max(26px, env(safe-area-inset-right)); bottom: max(22px, env(safe-area-inset-bottom)); font-size: 13px; opacity: 0 }
+  .rolling #skip { animation: skip 5s 3s both } .inside.carded #skip { opacity: .8; transition: opacity .8s 1.6s }
+  @keyframes skip { 12%, 80% { opacity: .8 } }
+  #again { position: absolute; left: 50%; bottom: 3.6vh; transform: translateX(-50%); font-size: 15px; white-space: nowrap; opacity: 0; transition: opacity .8s }
+  .dead #again, .over #again { opacity: 1; transition-delay: 1.8s }
+  .dead #says, .dead #says.long { animation: rise .7s .55s both; bottom: 0; padding: 90px max(20px, (100vw - 40em) / 2) max(11vh, 76px); width: 100vw; background: linear-gradient(to top, #04121fe0, #04121fb8 45%, #04121f70 72%, #04121f00) }
+  .touch.dead #says { padding: 60px 24px 142px }
+  /* the last page */
+  #end { position: fixed; inset: 0; display: none; place-content: center; justify-items: center; text-align: center; gap: 14px; padding: 24px; background: #02070ceb; color: #f2f6f7; font: 500 17px/1.5 var(--text); animation: rise 1.6s both; cursor: default } .inside.ended #end { display: grid }
+  #end h1 { font: 700 clamp(44px, 9vw, 112px)/1 var(--text); letter-spacing: .16em; margin: 0 -.16em 10px 0 } #end p { margin: 0; text-wrap: balance; max-width: 34em } #end p.line { font-size: 21px; margin-bottom: 8px } #end p.small { font-size: 15px; opacity: .78 }
+  #end nav { display: flex; gap: 14px; margin-top: 22px; flex-wrap: wrap; justify-content: center; animation: rise .8s 1.2s both } #end button { font: 600 16px/1 var(--text); color: #fff; background: #0a1a20; border: 1px solid #ffffff60; border-radius: 10px; padding: 12px 18px; cursor: pointer } #end button:hover { background: #14303a }
+  .ended #hud { visibility: hidden } .ended #pads { visibility: hidden }
+  .dead :is(#aim, #dot, #tips, #carry, #place, #note), .over :is(#aim, #dot, #tips), .rolling #again { visibility: hidden }
+  .touch #again { bottom: 96px }
+  :is(.rolling, .carded) :is(#dot, #dark, #aim, #carry, #place, #note, #tips, #ask, #goal, #says, #beats, #choice), :is(.dead, .over) :is(#goal, #choice), :is(.rolling, .carded, .dead, .over) #pads .in { visibility: hidden }
+  #pads { position: fixed; inset: 0; pointer-events: none; display: none }
+  .touch #pads { display: block }
+  #pads button { pointer-events: auto; position: absolute; font: 600 13px/1 var(--text); color: #fff; background: #0a1a20b0; border: 1px solid #ffffff50; border-radius: 26px; height: 52px; min-width: 52px; padding: 0 16px }
+  #pads .shift { top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)) }
+  #pads .in { display: none }
+  .inside #pads .in { display: block }
+  #pads .fwd { left: 20px; bottom: 166px } #pads .back { left: 20px; bottom: 104px } #pads .look { right: 20px; bottom: 104px } #pads .do { right: 20px; bottom: 166px }
+  .touch #carry, .touch #place { font-size: 11px }
+  .touch #says { bottom: 230px; font-size: 16px } .touch #beats { bottom: 204px } .touch #aim { top: 53.5% } .touch.reading #aim { top: auto; bottom: 158px }
+  .touch #tips { left: 20px; transform: none }
+  /* a narrow window has the pack and the place at the bottom, and everything else above them */
+  @media (max-width: 720px) {
+    #says { bottom: 146px; width: 90vw } .reading #aim { bottom: 96px } #beats { bottom: 128px }
+    #tips { width: 92vw; gap: 6px 16px } .touch #tips { width: auto }
+    #choice { bottom: 138px } .asking #says { bottom: 192px } .asking #beats { visibility: hidden }
+    .touch #choice { bottom: 122px; flex-direction: column; gap: 10px } .touch.asking #says { bottom: 230px }
+  }
+  @media (max-height: 500px) {
+    .touch.reading #aim { bottom: 12px }
+    .touch #choice { bottom: 12px } .touch.asking #says { bottom: 62px }
+    .touch:not(.inside) #pads .shift { top: auto; bottom: max(12px, env(safe-area-inset-bottom)) }
+    .touch #says { bottom: 40px; width: calc(100vw - 340px); font-size: 15px; line-height: 1.4 } .touch #says.long { width: calc(100vw - 230px) } .touch #beats { bottom: 18px }
+  }
+  #type { position: fixed; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; border: 0; font-size: 16px }
+  #boot { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 26px; text-align: center; color: var(--aqua); font: 14px/1.6 var(--mono); white-space: pre; background: #000 }
+  .studio { display: block; width: 200px; height: 80px; image-rendering: pixelated; background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAABQCAMAAABrs8qCAAAACXBIWXMAAAAAAAAAAQCEeRdzAAADAFBMVEUAAABV///oECz/Vf/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////C3fI4AAACHElEQVR42u1aW4KDIAxsWO5/4izZrQIiBkGNUmvmo0rkkcckohZeCoVCoegA4IR2IcEgxKQDLnpieXgGM506EUNsD++ZvOWk5+xhh5AW1xtiTKvwOLWyRKgi9rdJf7zWP7YXr0woFj4/jLsXtcyCSuHU3C/ZE+5hB2phyAKBFHCm3LpHRMxpqnShlqu0b5QjGLiJUnliNy7P3lzYxJHJpjtUre8wxKFwvEx3DwpZYoVSt1F4nv80R44t6pwTVuJiQ9zOa59KLSOvg+bIMW4xzyMHN1yXPyG6wnPU0Y3jeYbY1nvKXcuvc63Cj092J1x5++SI11v8lalCoVAougC2bjDYC3alufIhjpnrZ5L8PnMbv/IxFEvexcL5a/59FNloVRbRiFT3Wig7ncQiT46IrRauzK+W+xsBP5Pkh6PnRIT3LpZH4qYsSG8o9mBQnlO1Tl5Z7LXEd0ckKyjS66BWLYVCoVAoFDtePgxSCgcYT2nomkiHJoSf0DFM6U+noRRH5D29JJnRdwG/TmwlUzfttYZhQP7w344zTFKvDY06+Y4ei5WGXlH/9ALXSidLdCgbsbrXIqrG7VS89X9t0KFpi0s+JDB6BFguEt8CWqMzO2480NwOTwooBcU2uicLPec/llrAmJ2M56kFvDf3UQtAiiLbWUQ7uGx544cI+kOt6gHNSBfrmtfp7UlgKRYHUFLFiFUlr6cKhUKhUMjiD9SFxlW1Q6W4AAAAAElFTkSuQmCC) 0 0 / 100% 100% }
+  #boot .studio { width: min(400px, 80vw); height: auto; aspect-ratio: 200 / 80 } #end .studio { margin-top: 30px; mix-blend-mode: screen } @media (max-height: 560px) { #end .studio { display: none } }
+  @media (prefers-reduced-motion: reduce) { #hud, #says { transition: none } }
+</style>
+</head>
+<body>
+<canvas id="world"></canvas>
+<div id="shade"></div>
+<video id="film" playsinline muted preload="auto"></video>
+<canvas id="tty" role="application" aria-label="The Cavern of the Evil Wizard, a text adventure. Type commands and press Enter. Press Tab to step inside."></canvas>
+<div class="bar"></div><div class="bar"></div>
+<div id="hud">
+  <div id="dot"></div>
+  <div id="dark">Your eyes are getting used to the dark.</div>
+  <div id="goal"></div>
+  <div id="aim"></div>
+  <div id="says"></div>
+  <div id="beats"></div>
+  <div id="ask"></div>
+  <div id="carry"></div>
+  <div id="place"></div>
+  <div id="note"></div>
+  <div id="tips"></div>
+  <div id="skip">Enter to skip</div>
+  <div id="again"></div>
+  <div id="choice"></div>
+</div>
+<div id="cap"></div>
+<div id="card"></div>
+<div id="end"></div>
+<div id="pads">
+  <button class="shift">step inside</button>
+  <button class="in fwd">walk</button><button class="in back">back</button>
+  <button class="in do">use</button><button class="in look">look</button>
+</div>
+<input id="type" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-hidden="true" tabindex="-1">
+<div id="live" aria-live="polite" style="position:fixed;left:-9999px;width:1px;height:1px;overflow:hidden"></div>
+<div id="boot"><i class="studio" role="img" aria-label="Type O Games"></i><span>loading...</span></div>
+<script>if (location.protocol === "file:") addEventListener("load", () => setTimeout(() => { const b = document.querySelector("#boot span"); if (b && !globalThis.PACK) b.textContent = "this folder is meant for a web server.\nto play from a file, open the-cavern.html instead." }, 400))</script>
+<script src="main.js" type="module"></script>
+</body>
+</html>
