@@ -439,6 +439,8 @@ function wake() {
   }
   const A = globalThis.AudioContext;
   if (!A) return;
+  // an iPhone set to silent mutes a page like this one, unless it says that its sound is what it is for
+  if (navigator.audioSession) navigator.audioSession.type = "playback";
   const on = (speaker.on = new A({ latencyHint: "interactive" }));
   speaker.out = on.createDynamicsCompressor();
   speaker.out.threshold.value = -10;
@@ -1357,6 +1359,7 @@ addEventListener("pointerup", e => {
 addEventListener("pointercancel", e => {
   if (e.pointerId === drag?.id) drag = null;
 });
+for (const tap of ["touchend", "click"]) addEventListener(tap, wake, true); // the two that every phone counts as asking for sound
 addEventListener("contextmenu", e => {
   e.preventDefault();
   if (e.target !== tty) return; // a thumb that rests on a button
