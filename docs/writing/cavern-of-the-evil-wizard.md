@@ -1,6 +1,6 @@
 ---
 title: My agents helped me melt the evil wizard from Big
-description: We built a playable version of the text-adventure computer game from Big (1988), then made it so you can step inside. Written in Blood 🩸.
+description: We built a playable version of the text-adventure computer game from Big (1988). Written in Blood 🩸.
 date: 2026-12-29
 category: Side Quests
 cover: { scene: cavern }
